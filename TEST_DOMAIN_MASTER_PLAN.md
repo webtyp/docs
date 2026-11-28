@@ -1,5 +1,5 @@
 # Pruebas del dominio — master plan
-> **Status:** IN PROGRESS · 2026-11-24 · **20/20 historias 🟢 en verde contra Postgres real + Chrome** (catálogo completo de `mjosefa-cms` implementado y pasando en local; listo para revisión y publicación del dueño)
+> **Status:** IN PROGRESS · 2026-11-24 · **21/21 historias 🟢 en verde contra Postgres real + Chrome** (catálogo completo de `mjosefa-cms` implementado y pasando en local; listo para revisión y publicación del dueño)
 
 Cada agente agrega pruebas sin criterio de dominio: `mjosefa-cms/tests/` tiene 34 pruebas en 20 archivos y la
 mayoría prueba el framework, no la clínica (`TestMCPClosedByDefault`, `TestDefaultDeny_NoAuthorizeConfigured`,
@@ -47,6 +47,7 @@ carpeta queda ordenada por dominio y número. «2 sesiones» = dos navegadores a
 | H-ROOM-01 | room_layout · alertas | Dos turnos que se pisan en el mismo box (por ejemplo, llegados de la importación de Pa100T) se ven en rojo en «Alertas» y en el box; al mover uno a mano, la alerta desaparece (dueño, 2026-11-23) | 🟢 lista (`room_layout/stories`, 4 s; 2026-11-23) |
 | H-ROOM-02 | room_layout · autogestión | Un profesional entra con su sesión y en «Ocupación» ve solo los boxes donde tiene turno; puede acomodar su propio turno (día, horario, box libre) sin pasar por el administrador (dueño, 2026-11-23) | 🟢 lista (`room_layout/stories`, 5 s; 2026-11-23) |
 | H-ROOM-03 | room_layout · autogestión | Un profesional no puede cambiar ni borrar el turno de otro: la pantalla no ofrece la acción y la operación responde «sin permiso» (dueño, 2026-11-23) | 🟢 lista (`room_layout/stories`, 5 s; 2026-11-23) |
+| H-ROOM-04 | room_layout · tablero interactivo | Al tocar una alerta de turnos que se pisan, se abre la sala arriba del panel y mover uno a otra sala libre resuelve el choque sin salir del tablero (dueño, 2026-11-28) | 🟢 lista (`room_layout/stories`, 3 s; 2026-11-28) |
 
 ## Decisiones por implementar
 
