@@ -1,5 +1,5 @@
 # Usabilidad de las apps — master plan
-> **Status:** IN PROGRESS · 2026-11-11 · la ola de listas grandes (U4) está cerrada y publicada; decididos el menú, la búsqueda y el filtro; faltan sus planes y la limpieza de contratos
+> **Status:** IN PROGRESS · 2026-11-30 · U18 decidida (texto de error para el usuario), sin código · la ola de listas grandes (U4) está cerrada y publicada; decididos el menú, la búsqueda y el filtro; faltan sus planes y la limpieza de contratos
 
 Ajustar las vistas y el uso de las apps a los datos reales: la base local de `mjosefa-cms` tiene 45.973 pacientes, 171.170 reservas y 64.356
 fichas de Pa100T (`mjosefa-cms/docs/PASTDB_MAPPING.md`; `go run ./migrate/pastdb` vuelve a importar sin duplicar).
@@ -8,7 +8,7 @@ módulos de las olas 1 y 2.
 
 ## Preguntas abiertas
 
-Ninguna. (2026-11-11: P1–P4 respondidas A; sus decisiones están abajo.)
+Ninguna.
 
 ## Decisiones por implementar
 
@@ -30,6 +30,7 @@ Ninguna. (2026-11-11: P1–P4 respondidas A; sus decisiones están abajo.)
 | U2 | **La app agrupa** los enlaces del menú: `appkit.App{Menu: []appkit.MenuGroup{{Label: "Clínica", Screens: []string{"patient", "clinical_encounter"}}}}`; un módulo no sabe en qué grupo cae; los demos de cada módulo prueban con sus propios menús | `appkit.App`, `layout` |
 | U3 | En listas largas el **filtro va primero**: el módulo marca el campo, `model.Field{Name: "specialty", Filter: true}`; `crudview` dibuja un selector (`components/selectsearch`) sobre la lista y lo envía en `ReadArgs.Filter` | `model`, `crudview`, módulos |
 | U6 | **`storage.ILike`** (Postgres `ILIKE`, SQLite `LIKE`): la búsqueda de texto de `crud`/`crudview` no distingue mayúsculas; los nombres de Pa100T están en minúsculas, los nuevos como se escriben | `storage`, `postgres`, `sqlite`, `mem`, `crud` |
+| U18 (P5 B, 2026-11-30) | **El aviso de error muestra un texto para el usuario, no el del transporte.** Hoy «No se pudo guardar: rpc: 409 the name is taken» (`rpc.Error.Error()` arma `"rpc: %d %s"`, `rpc/errors.go:24`; `crudview` lo muestra tal cual, `layout/crudview/crudview.go:876`). `model` da el detalle y el texto para el usuario de cualquier error (servidor, `rpc`, memoria) por capacidad, como `KindOf`/`FieldOf` (`model/error.go:82-97`), con su puerta de **api-design**; `crudview` y las pantallas lo usan; `rpc.Error.Error()` sigue siendo el diagnóstico de los logs; `appointment_booking` deja de comparar `err.Error()` (`ui/step_summary.go:103`, `errMatches`) y compara el detalle exacto. Sin código aún (el dueño detuvo los cambios el 2026-11-30) | `model`, `rpc`, `layout`, `appointment_booking` |
 
 ## Fases
 

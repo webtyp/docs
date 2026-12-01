@@ -15,6 +15,7 @@ Ninguna.
 |---|---|---|
 | D1 | **El tamaño se baja encontrando código repetido y librerías que hacen demasiado, y partiéndolas para reutilizar** (dueño, 2026-11-17). Nunca un wasm por área de la app (duplica todo y complica) ni presupuestos de tamaño. Cada librería que cambie anota su peso antes y después | fase 1 (análisis), luego cada librería |
 | D2 | **Quitar la sección `name` del wasm de producción**: son los nombres de las funciones, que `-no-debug` no borra; 133 KB de 1,44 MB (19 KB gzip), sin tocar código de ninguna librería | el compilador único de `browser.wasm` (BUILD_DESTINATIONS D22) |
+| D3 (BROWSER_OUTPUT D4, 2026-11-30) | **Este master mide los `.wasm` de los Web Workers** (`pdf.wasm`), con `tinygo -size` y su D2; el `script.js` del navegador (goesm) se mide en gzip del JS minificado (skill **wasm**) | este master |
 
 ## Fases
 

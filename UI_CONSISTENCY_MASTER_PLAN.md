@@ -1,65 +1,38 @@
 # Consistencia visual entre módulos — master plan
-> **Status:** IN PROGRESS · 2026-10-23 · ola 3 cerrada en casi todos los módulos; P24–P25 cerradas; sigue pendiente que `crudview.autoSaveAction` pinte el campo que falló
+> **Status:** CLOSED · 2026-11-29 · U1–U4 publicados (versiones abajo, en «Publicación»); el dueño puede borrar este master y su fila en `MASTER_PLANS.md`
 
-Índice de olas: [MASTER_PLANS.md](MASTER_PLANS.md). Forma de trabajo: skill **master-plan** (este documento es el estado; el chat no resume).
+Para retomar: skills **ui-consistency**, **widget-styling**, **api-design**, **webtyp-app** (corroborar en vivo por MCP). Reglas ya cerradas y publicadas: skill **ui-consistency** y [UI_CONSISTENCY_DESIGN.md](UI_CONSISTENCY_DESIGN.md).
 
-## 1. Qué quedó fuera de este documento
+## Preguntas abiertas
 
-Lo ya decidido y verificado pasó a **documentación y skills**; aquí solo vive lo que falta:
+Ninguna. (Última numeración usada: P27 / D27; siguientes: P28 / D28.)
 
-- **Reglas** (formulario, título único, roles de color, foco y selección ámbar, datos neutros): skill **ui-consistency** (`devskills/skills/ui-consistency`).
-- **Razones, prior art, alternativas descartadas y el experimento del anillo en degradado:** [UI_CONSISTENCY_DESIGN.md](UI_CONSISTENCY_DESIGN.md).
-- **Publicado antes:** `widget` v0.6.41 (`style.Heading()`), `form` v0.4.41 (etiqueta arriba, validar al salir, `Label` obligatorio, `Radio` en chips), `components` v0.8.31 (títulos con `Heading()`, `decktabs` borrado), `item_catalog` v0.3.76 (referencia: select de especialidad en el formulario, `Label` en todo campo).
+## Decisiones por implementar
 
-**Objetivo que sigue en pie:** `platformd` es responsable de cómo se ve la app; un módulo solo declara *qué* contenido tiene. Módulo de referencia: `veltylabs/modules/item_catalog` (todo cambio se prueba primero ahí). Fuera de alcance: rail y drawer de `platformd`, la *elección* del tema de color, iconografía y piezas internas de un módulo.
+| # | Decisión | Dónde se implementa |
+|---|---|---|
+| D5 / D8 | **Paso de paciente en reserva con `form.New` y registro en línea**: borrar `textField` y `PartFlow*` de `appointment_booking/ui/step_patient.go` y `booking_flow.go` | `appointment_booking` |
+| D24 (P24) | **Afordancia visible de cierre en el toast** (sin cambiar el comportamiento de cierre al tocar ni la persistencia de errores) | `layout/platformd` (`platformd.go:922`) |
+| D26 (P26) | **Indicador estándar de overflow horizontal por contrato (opción B)**: en `widget/style`, `ScrollRow` + `PagesInView(n)` reserva *peek* en CSS puro (`:has(> :nth-child(n+1))`) cuando hay `> n` hijos (100 % si `≤ n`), y `ScrollRow` libre emite *edge fade*; en `components`, componente opcional de puntos de posición (`● ○`) para 3+ páginas | `widget/style`, `components` |
+| D27 (P27) | **Contrato único de vistas de 1 y 2 paneles con nombres de rol (opción B)**: renombrar en `view.Screen` `Main` → `PrimaryCard`, `Aside` → `SecondaryCard`, `Focus.ShowPrimary()` / `ShowSecondary()`, y en `widget/style` `MasterDetail` → `TwoCardStrip`; migrar `room_layout` a `PrimaryCard` (plantas) + `SecondaryCard` (alertas/detalle) + `Focus.ShowPrimary()`, borrando su `PartColumns`/`Split` propio | `view`, `widget/style`, `layout/platformd`, `room_layout` |
 
-## 2. Decisiones cerradas por implementar
+## Fases
 
-**Formulario y color — hechos en local, sin publicar** (D3, D20, D21, D22, D23 y la accesibilidad de campos): el detalle de cada regla vive en la skill **ui-consistency** y en [UI_CONSISTENCY_DESIGN.md](UI_CONSISTENCY_DESIGN.md); lo que cambió en cada árbol está en §4.
+**Cerrado (publicado, sin pendientes):** `webtyp/widget v0.6.43` · `webtyp/form v0.4.43` · `webtyp/components v0.8.34` · `webtyp/layout v0.3.51` · olas 1b–3 de módulos (`appointment_booking`, `staff_manager`, `patient_directory`, `business_calendar`, `device_manager`, `editorial`, `service_catalog`, `chat_room`, `payment_manager`).
 
-**Estructura en los módulos (esperan el tag de `layout`):** «Personal» (Datos y dispositivos / Horario / Servicios) pasa a ser un grupo con `platformd.NewGroupUIModule`, como `item_catalog` ([browser.go](../../veltylabs/modules/item_catalog/ui/browser.go)).
-
-- **D5** — todo formulario es `form.New` sobre un modelo existente. Reserva paso 4: buscar = `FindPatientByRutArgs` (`SubmitLabel("Search")`); registro = `Patient` con `ShowField(rut, name, phone, email)`; online = `LinkPatientArgs`. Se borran `textField` y los `PartFlow*` de campo ([booking_flow.go:370-374](../../veltylabs/modules/appointment_booking/ui/booking_flow.go#L370-L374)).
-- **D8** — registro de paciente **en línea**: si el RUT no existe, el formulario de registro aparece en el mismo paso con el RUT cargado; se elimina el `modaldialog` del paso 4.
-- **D15 (resto)** — en `appointment_booking`: el selector de profesional de Horario y Servicios pasa a `crudview.Config.Scope` (ya existe en `layout`, local); «Máx. sobrecupo/día» → formulario de `CalendarConfig`. (El select de especialidad en `item_catalog` ya está publicado.)
-- **D16 (resto)** — Personal, `chat_room` y `business_calendar` pasan a `NewGroupUIModule`; entran los inputs a mano de `payment_manager` y `chat_room`; `room_layout` queda fuera (edición sobre lienzo). Se tomó por aceptada; corrígelo aquí si no.
-- **D24 (P24)** — un solo mensaje persistente por severidad, sin bandeja/historial (confirmado por el usuario). El toast entero ya es el área de cierre — tocarlo lo cierra (`layout/platformd/platformd.go:962,984-987`) — y un error nunca se autodescarta por WCAG 2.2.1 (`platformd.go:1003-1008`); el éxito sí, a los ≥4 s de `Auto()`. Lo que se vio en las capturas no es un bug: un guardado fallido deja su error fijo, y el guardado exitoso siguiente agrega su propio toast de éxito al lado — los dos mensajes son reales y correctos a la vez. Pendiente de implementar: el cierre por tap no tiene ninguna señal visual hoy (sin ícono ni cursor); agregar una afordancia visible de cierre en el toast (sin cambiar el comportamiento) → `webtyp/layout/platformd`.
-- **D25 (P25)** — se mantiene "severidad sin color" (el toast sigue `As(Inverse)` siempre, la severidad solo vive en `role`); no se reabre.
-
-## 3. Preguntas abiertas
-
-_(ninguna)_
-
-## 4. Librerías y orden
-
-| Ola | Librería | Cambio | Estado |
+| Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| 1b | `webtyp/form` | **arreglo de «tenant_id required»:** el formulario conserva al guardar los campos del registro cargado que no muestra (sin widget); rejilla de 2 columnas, selección y check en ámbar, check de fila completa, radio con nombre accesible, select con guía y con `Picker()` (`PartSelect`), sin tooltip técnico | **publicado** `form` v0.4.43 |
-| 1b | `webtyp/widget` | superficie `Inverse`, `DockedClear(space)`, superficie `AccentOutline` (anillo inset de acento que no repinta) y receta `Picker()` + `PartSelect` (popup del select con `base-select`, bajo `@supports`); tests de comportamiento | **publicado** `widget` v0.6.43 (`AccentOutline`, `Inverse`, `DockedClear`, `Picker()` documentados en `docs/SPECS.md`) |
-| 1b | `webtyp/components` | `targetlist`: badge neutro sobre el borde inferior derecho (fuera del flujo, posición fija), hover/foco con `AccentOutline`; `chipgrid`, `cellgrid` y el día de `scheduleeditor` elegidos en ámbar; `usermenu`: el trigger lee sobre el header primario (`Button(Primary)`); se borra el test del badge sobre el borde | **publicado** `components` v0.8.34 |
-| 2 | `webtyp/layout` | título en el header (`<h1>` único y grande junto a la marca; nombre y versión de la app en el panel que abre la marca, `Platform.AppVersion`; barra primaria), `rightpanel` sin banda de título, `crudview` `Context` → `Scope` en la cabecera de la lista; mensaje en superficie `Inverse` bajo el header en móvil, `Auto()` ≥ 4 s, errores persistentes y sin apilar, «Could not save: …»; detalle a ancho completo en móvil | **publicado** `layout` v0.3.51 (etapas 1–5 de su plan, guardado como `docs/LAST_PLAN_EXECUTED.md`); `chatview` ya no usa `decktabs` (borrado de `components` en v0.8.31): lleva su propio selector de dos pestañas |
-| 3 | `veltylabs/modules/appointment_booking` | Personal → grupo; reserva con `form.New`; registro en línea; `Scope` en Horario/Servicios; sobrecupo en `CalendarConfig` | **cerrada** (landed junto con su migración de TIME_UNITS) |
-| 3 | `staff_manager`, `patient_directory`, `business_calendar`, `device_manager`, `editorial`, `service_catalog` | `Label` en todo campo con widget | **cerrada**: `staff_manager` v0.1.120, `patient_directory` v0.1.33, `business_calendar` v0.4.87, `device_manager` v0.2.55, `editorial` v0.0.25, `service_catalog` v0.5.4; de paso, `editorial.slug` y `service_catalog.Specialty.slug` tenían `Label: "Slug"` (jerga, no explica nada): ahora `Label`+`Help` describen qué hace el campo |
-| 3 | `chat_room`, `business_calendar`, `payment_manager` | `decktabs` → grupo; inputs a mano → `form` | **cerrada** |
-| 3 | `business_calendar` | editor de horario mostraba minutos-desde-medianoche para escribir («480» en vez de «08:00»): se cambia a reloj 24h (`input.Hour()`) | **cerrada** v0.4.88 |
+| U1 | `webtyp/widget`, `webtyp/components` | D26 (`ScrollRow`/`PagesInView` peek + edge fade + `pagedots`), D27 (`MasterDetail` → `TwoCardStrip`) y borrados `PartRadioChecked`/`PartRadioUnchecked` (`gotest` ✅) | 🟢 local |
+| U2 | `webtyp/view`, `webtyp/layout` | D27 (`PrimaryCard`/`SecondaryCard`/`ShowPrimary`/`ShowSecondary`, `TwoCardStrip`), D24 (`×` en todo toast), `crudview.autoSaveAction` valida antes de guardar (`go test` ✅) | 🟢 local |
+| U3 | `room_layout` (y consumidores de `view.Screen`) | D27 completo en local: `PrimaryCard`/`SecondaryCard`/`Focus` + `TwoCardStripPrimary` en `room_layout` (`PartColumns`/`Split` borrados), consumidores actualizados (`access`, `appointment_booking`, `chat_room`, `clinical_encounter`); verificado en vivo en móvil (`375×658`: arranca en `Piso 1` con *peek* de `Piso 2`, sin panel apilado abajo, 0 errores JS) | 🟢 local |
+| U4 | `appointment_booking` | D5 / D8 hecho en local: `step_patient.go` migrado a `form.New` sobre `OnlineReservation` (`textField` borrado de `booking_flow.go`; `definition_gen.go` regenerado; `go test ./ui/... ./tests/...` ✅) | 🟢 local |
 
-Los planes de módulos (ola 3) se escriben cuando estén publicados los tags de su base, para fijar versiones exactas.
+## Bloqueos
 
-## 5. Pendientes
+Ninguno.
 
-- **`item_catalog` conserva `replace` locales** a `form`, `components`, `widget` y `layout` (decisión del usuario: faltan detalles de UI). `gopush` los quita de los dependientes con commit de `go.mod` ('deps only'): tras cada `gopush` de esas librerías hay que volver a ponerlos (sin commit). Se quitan al cerrar `item_catalog`.
-- Fallos de la cascada **ajenos a esta ola** (mocks que no implementan `router.Route.RequiresMFA` / `router.Context.Assurance`): `patient_directory`, `room_layout`, `dbsync`, `pwa`; son de SECURITY_BY_DEFAULT.
-- Revisar `stepindicator`: su paso actual va en primario y el seleccionado en `AccentInverse`; D20 dice que «actual» es ámbar, pero la semántica de progreso es distinta y no se tocó.
-- **Módulos de `decktabs` → grupo (2026-10-19):** `business_calendar` y `chat_room` ya no tienen plan en su repo; `appointment_booking` sigue en ARCHITECTURE capa 8 (en local, sin ejecutor remoto). **Estacionado:** `appointment_booking/docs/PLAN_BOOKING_FORMS.md` (D5, D8 y sobrecupo en formulario) espera un release de `patient_directory` con `Label` en sus campos con widget (su plan está por escribir; su `gotest` hoy falla por mocks de `RequiresMFA`/`Assurance`, de SECURITY_BY_DEFAULT).
-- **Seguimiento de `mjosefa-cms`:** al publicarse `chat_room`, quitar `chatroomui.WithoutGroups()` de `modules/browser.go:69` (la opción se borra); su `go mod tidy` falla mientras los módulos con `decktabs` no se republiquen.
-- Escribir los planes de los demás módulos (ola 3) cuando estén los tags; migrar `appointment_booking` (hoy no compila: `decktabs` borrado, `RightPanel.Title/HeadControls` y `Config.Context` quitados de `layout`).
-- Borrar `widget.PartRadioChecked` / `PartRadioUnchecked` de `widget/field.go` (sin uso desde que el `Radio` es chips).
-- **Traducciones** («field Name is required», «Select an option», «Could not save/update/delete», etiquetas; 21+ claves en `item_catalog/lang.json`): `langc sync` y traducir.
-- **El error de guardado no pinta el campo que falló.** Cada input de `form` ya tiene su `span.vy-field__error` y lo pinta en blur (`form/render_input.go:106`, `form/validate.go`) — pero `crudview.autoSaveAction` (`layout/crudview/crudview.go:742,816`) guarda directo al servidor en cada commit de campo sin llamar antes a `v.form.Validate()`, y si el servidor rechaza, el error solo llega al toast general (`reportSave`→`notifyError`, `crudview.go:791-805`); el `span` del campo nunca se actualiza con esa causa. Confirmado en vivo: escribir "ecl" en «Código de referencia» y perder el foco no pinta nada bajo el campo; el toast «Could not save: …» solo aparece recién al autoguardar. Fix: en `autoSaveAction`, validar localmente primero (evita el viaje al servidor en el caso común) y, cuando el error del servidor venga de un campo identificable, setear también su `errorSignal` — no solo el toast.
-- Celdas huérfanas en la rejilla de 2 columnas: depende del orden de los campos del modelo; si molesta, el modelo declara `SpanFull`.
-- En móvil el botón flotante ↺ solapa ~14 px el borde derecho del último campo al final del scroll: margen en `crudview` (va en el plan de `layout`).
-- Método: la demo regenera `style.css` solo ante un cambio de **contenido** (de `go.mod` o de un archivo del módulo con `replace`); el MCP del navegador no envía teclas, ni hover, ni cambia de tema: para eso se usa un Chromium aparte con `--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4` contra `https://localhost:8080`.
+**Publicación (2026-11-29, [Claude]):** el dueño detuvo al agente anterior y pidió terminar y publicar todo. Orden: `widget` → `components` → `view` (+ D18 de BROWSER_OUTPUT) → `layout` → `access` → `auth` → `appkit` → módulos (`room_layout`, `appointment_booking`, `chat_room`, `clinical_encounter`, `payment_manager`, …) → `apptest` → `mjosefa-cms`. Cada uno con `gotest` antes de `gopush`; el avance se marca aquí. **Publicado:** `widget` v0.6.54 · `components` v0.8.81 · `view` v0.6.97 · `layout` v0.3.140 · `access` v0.0.78 · `auth` v0.0.136 · `appkit` v0.2.53 · `icons` v0.0.45 · `rbac` v0.0.53 · `apptest` v0.0.4 · `room_layout` v0.3.97 · `appointment_booking` v0.3.106 · `payment_manager` v0.4.65 · `staff_manager` v0.1.221 · `chat_room` v0.2.151 · `clinical_encounter` v0.2.86 · `service_catalog` v0.6.73 · `business_calendar` v0.5.67 · `client_directory` v0.1.129. `mjosefa-cms` verificado en vivo con todo lo publicado (9 pantallas, 0 errores JS); su publicación espera la decisión sobre los submódulos `stories` (ver BROWSER_OUTPUT).
 
-## 6. Relación con otras olas
+## Relación con otras olas
 
-Independiente de SECURITY_BY_DEFAULT y API_SURFACE. Comparte `form`/`dom` con NO_REFLECTION_MASTER_PLAN (su ola 1 ya está publicada). Extiende SOURCE_SELECTION (`Label`/`Help` en los modelos). Cambia API publicada de `layout` (`rightpanel.Title`, `HeadControls`, `crudview.Config.Context` → `Scope`) sin consumidores fuera de `veltylabs`.
+- ROOM_MAP: consume D26 (`ScrollRow` peek en móvil) y P27 (eliminar `Split` propio de `room_layout`).
