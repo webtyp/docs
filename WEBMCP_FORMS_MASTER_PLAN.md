@@ -1,5 +1,5 @@
 # Asistente de IA en los formularios (WebMCP) — índice de la ola
-> **Status:** IN PROGRESS · 2026-12-02 · P1–P18 respondidas (D1–D19); AGENT_TOOLS: diseño aprobado, fases 1–2 publicadas (`model v0.2.28`, `definitioncheck v0.0.11`, `agenttools v0.0.2`); BROWSER_ASSISTANT puede escribir su fase 0. 
+> **Status:** IN PROGRESS · 2026-12-02 · P1–P18 respondidas (D1–D19); AGENT_TOOLS: diseño aprobado, fases 1–3 publicadas (`model`, `definitioncheck`, `agenttools`, `mcp v0.3.40`, `appkit v0.2.69`); BROWSER_ASSISTANT puede escribir su fase 0. 
 > **Para retomar:** este índice + el master de tu dominio. Skills: `master-plan`, `api-design`, `api-harness`, `zero-debt`, `testing`.
 
 **Qué se busca (dueño, 2026-12-02).** Cada módulo **ofrece** qué acciones vale la pena darle a un agente; la app
@@ -33,7 +33,7 @@ Ninguna.
 ## Reparto
 | Master | Dominio | Quién | Estado |
 |---|---|---|---|
-| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–2 publicadas; sigue fase 3 |
+| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–4 publicadas (`webmcp v0.0.2`); sigue fase 5; P22 abierta (tipo que lee `agent`) |
 | [BROWSER_ASSISTANT_MASTER_PLAN.md](BROWSER_ASSISTANT_MASTER_PLAN.md) | **Asistente**: modelo en el navegador (`wllama`), botón y panel (`components`), configuración por equipo, laboratorio de medición, historias nivel 2, arnés `agent` (D15) | Antigravity | 🟢 publicadas fases 1–4 (`sitec v0.2.117`, `llm v0.2.6`, `agentcontext v0.3.6`, `wllama v0.0.2`, `agent v1.1.27`, `widget v0.6.57`, `components v0.8.84`, `layout v0.3.147`, `apptest v0.0.8`); pendiente fase L y bandera `devflow` |
 
 **Reglas de trabajo en paralelo (misma máquina, local):**
