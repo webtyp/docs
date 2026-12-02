@@ -1,5 +1,5 @@
 # Herramientas para agentes (qué se ofrece, qué se abre, cómo se registra) — master plan
-> **Status:** IN PROGRESS · 2026-12-02 · fases 1–4 publicadas (`webmcp` registra en `document.modelContext`; `agent` lee sus herramientas como `llm.ToolDef`, D22); fases 5 y 6 publicadas (`apptest` `CallAgentTool`; `service_catalog` ofrece especialidades e IA-CATALOG-01/02/03/05); espera **P23** (historia 04) y sigue fase I (`mjosefa-cms`). `mjosefa-cms` (fase I) aún usa `mcp.Tools{Allowed}`: se cambia al integrar. Dueño de ejecución: **Claude**.
+> **Status:** IN PROGRESS · 2026-12-02 · fases 1–4 publicadas (`webmcp` registra en `document.modelContext`; `agent` lee sus herramientas como `llm.ToolDef`, D22); fases 5 y 6 publicadas (`apptest` `CallAgentTool`; `service_catalog` ofrece especialidades e IA-CATALOG-01/02/03/05); fase 6b en curso (D23, «sin permiso»); luego fase I (`mjosefa-cms`). `mjosefa-cms` (fase I) aún usa `mcp.Tools{Allowed}`: se cambia al integrar. Dueño de ejecución: **Claude**.
 > **Para retomar:** índice [WEBMCP_FORMS_MASTER_PLAN.md](WEBMCP_FORMS_MASTER_PLAN.md) (D1–D12 y reglas de trabajo en paralelo). Skills: `api-design`, `api-harness`, `zero-debt`, `testing`, `isomorphic-libraries`, `form-codegen`. Probar en `mjosefa-cms` (`https://localhost:8080/#service_catalog.specialties`).
 
 **Este dominio.** Que un módulo diga qué acciones ofrece a un agente, que la app elija cuáles abre, que cada acción
@@ -13,18 +13,7 @@ registre en `document.modelContext` (WebMCP) mientras está abierta. Termina int
 Probado en `appkit/tests/kit_test.go` (`TestMount_AgentsSeeWhatTheAppOpened`, `TestMount_AgentToolNeedsThePersonsPermission`).
 
 ## Preguntas abiertas
-**P23 — «Sin permiso» le llega al agente como jerga.** Lo que se ve: si la persona no tiene permiso, el agente recibe
-`rpc: 403 forbidden` y se lo repite así a la persona; la historia IA-CATALOG-04 no tiene una frase clara que comprobar. Causa:
-`model.ErrorKind` (`model/error.go:7-20`) no tiene «sin permiso»: `router.KindOfStatus(403)` da `ErrorInternal` (`router/problem.go:8-16`),
-así que `agenttools` no puede distinguirlo sin conocer HTTP.
-```go
-// A: model suma ErrorForbidden ↔ 403 en router; agenttools.Run traduce:
-if model.KindOf(err) == model.ErrorForbidden { done("", fmt.Err(errNoPermission, …)) } // «No tienes permiso para cambiar especialidad; pídelo a un administrador.»
-// B: agenttools mira err.(*rpc.Error).Status == 403 → importa el transporte del navegador (rompe D20: agenttools sin protocolo)
-// C: la historia comprueba ExpectRefused("403") → la persona sigue leyendo jerga
-```
-**Recomiendo A.** Acoplamiento: cada pieza conoce solo `model`; DRY: el servidor y el navegador ya clasifican con `KindOf`, y la pantalla
-también podría usarlo; Cero deuda: B y C dejan la jerga o atan `agenttools` a HTTP. Toca `model` y `router` (contrato). Respuesta:
+Ninguna.
 
 ## Decisiones por implementar
 D1–D4, D7 (registro), D11 (nivel 1) y D12 del índice, más:
@@ -34,6 +23,7 @@ D1–D4, D7 (registro), D11 (nivel 1) y D12 del índice, más:
 | D17 (P16) | **El agente dice cuál registro con lo que dijo la persona**: argumento `which` («Pediatría», «pe»); se resuelve con la búsqueda de texto de la entidad (`crud.ReadArgs{Search}`): 1 resultado → actúa; 0 o varios → no cambia nada y responde «¿Cuál? …» | fases 2 y 4 |
 | D20 (P19) | **Repo nuevo `webtyp/agenttools`** (una entidad vista por un agente: `agenttools.For(op, &def, appModules)`, `tool.Run(input, caller, done)`); no conoce ningún protocolo; `mcp` queda solo protocolo (y en fase 3 deja de importar `crud`); `appkit` lo conecta al MCP de servidor, `webmcp` al navegador. Reemplaza el «dónde» de D13 | fases 2–4 |
 | D21 (P21) | **La app abre, `appkit` arma, `mcp` publica:** `appkit.App.OpenToAgents []*model.Definition`; `appkit/backend` arma cada `mcp.Tool` con `agenttools.For` y ejecuta `Run` sobre `crud.LoopbackActingAs` con permiso por llamada; `backend.Agents.MountTools(r, name, authorize, tools []mcp.Tool)`; `mcp.Tool.Args` → `InputSchema` (`mcp.SchemaOf(&X{})` en `devbrowser`/`devflow`); se borran `HarvestOps`, `Tools{Allowed}`, `ToolName(Of)` y el import de `crud` en `mcp` | fase 3 |
+| D23 (P23) | **«Sin permiso» es un tipo de error de `model`:** `model.ErrorForbidden` ↔ 403 en `router` (`statusOfKind`); `agenttools.Run` responde en palabras claras y traducidas cuando `model.KindOf(err) == model.ErrorForbidden`; IA-CATALOG-04 lo comprueba | fase 6b |
 | D18 (P17) | **Valores de otra tabla por nombre** (`Options`, `Ref`: «verde» → id de `palette`), con el mismo buscador de D17; si la tabla tiene ≤ 20 filas, la descripción del campo lista los nombres actuales (solo ayuda; un solo camino) | fases 2 y 4 |
 
 ## Fases
@@ -42,6 +32,7 @@ Cerrado (publicado, sin pendientes): `model v0.2.28` · `definitioncheck v0.0.11
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
 | 0 | `webtyp/docs` | `AGENT_TOOLS_DESIGN.md`: gate de **api-design** (prior art con enlaces, prueba del novato, ledger, dónde va, qué borra) para `OfferedToAgents`, `AgentAsksFirst`, `OpenToAgents`, `mcp.ToolFor`, `webmcp` y los ayudantes de `apptest`; ecosystem search | 🔵 🟢 hecho 2026-12-02: [AGENT_TOOLS_DESIGN.md](AGENT_TOOLS_DESIGN.md) |
+| 6b | `model`, `router`, `agenttools`, `service_catalog` | D23 | 🔵 🟡 [Claude · 2026-12-02 13:50] en curso: `model/error.go`, `router/problem.go`, `agenttools/run.go`, historia IA-CATALOG-04 |
 | I | `mjosefa-cms` | `OpenToAgents: []*model.Definition{&servicecatalog.SpecialtyModel}`; `Agents: mcp.Tools{}` y borrar `config/services/mcp.go`; en `web/browser/main.go`: `webmcp.New(screens.Browser.Caller, config.App)` → `layoutapp.Tools{ScreenWatchers: …}` y `agent.Config{ScreenTools: …}` (con la línea de BROWSER_ASSISTANT); `Given.AddColor` (pantalla de paleta) en `tests/stories_test.go`; subir a `appkit v0.2.69`, `mcp v0.3.40`, `agenttools v0.0.4`, `webmcp v0.0.4`, `service_catalog v0.6.75`, `apptest v0.0.9`; correr IA-CATALOG-01…05 nivel 1 (y nivel 2 con BROWSER_ASSISTANT) | 🔴 lista (nivel 1); nivel 2 tras fase E de BROWSER_ASSISTANT |
 | P | `mjosefa-cms` | revisión del dueño de la fase I → commit de `mjosefa-cms` sin `replace` de esta ola (las librerías ya están publicadas), cerrar el master | 🔴 al final |
 
