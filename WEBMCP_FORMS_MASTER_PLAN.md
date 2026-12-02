@@ -33,7 +33,7 @@ Ninguna.
 ## Reparto
 | Master | Dominio | Quién | Estado |
 |---|---|---|---|
-| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–4 publicadas (`webmcp v0.0.3`; `agent` lee `[]llm.ToolDef`, D22); sigue fase 5 |
+| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–5 publicadas (`webmcp v0.0.4`, `apptest v0.0.9` `CallAgentTool`); sigue fase 6 (`service_catalog`) |
 | [BROWSER_ASSISTANT_MASTER_PLAN.md](BROWSER_ASSISTANT_MASTER_PLAN.md) | **Asistente**: modelo en el navegador (`wllama`), botón y panel (`components`), configuración por equipo, laboratorio de medición, historias nivel 2, arnés `agent` (D15) | Antigravity | 🟢 publicadas fases 1–4 (`sitec v0.2.117`, `llm v0.2.6`, `agentcontext v0.3.6`, `wllama v0.0.2`, `agent v1.1.27`, `widget v0.6.57`, `components v0.8.84`, `layout v0.3.147`, `apptest v0.0.8`); pendiente fase L y bandera `devflow` |
 
 **Reglas de trabajo en paralelo (misma máquina, local):**
@@ -46,6 +46,7 @@ Ninguna.
 - Integración final (fase I del master de herramientas): las dos piezas en `mjosefa-cms`, IA-CATALOG-01…05 en ambos niveles.
 
 ## Bloqueos
+- 2026-12-02 · **Para Antigravity (BROWSER_ASSISTANT fase 4, `apptest/assistant.go`)**: `ExpectAgentCalled` nunca va a pasar. Arma el sufijo con `action.String()`, que da letras (`".specialty.u"`), en vez de `action.Verb()` (`".specialty.update"`), y lee `window.__webmcpCalls`, que ningún repo escribe. Las historias de nivel 2 se trabarán ahí. Aviso: AGENT_TOOLS D22 cambió `agent` (`ToolSource.Available() []llm.ToolDef`, sin `ScreenTool`, `agent v1.1.28`), y `webmcp v0.0.4` responde al agente con la forma de resultado MCP (`{content, isError}`).
 
 ## Relación con otras olas
 - **AGENT_ECOSYSTEM** en pausa por D10 (línea en su estado); D15 saca de la pausa `agent` y `llm`. La regla del índice «agentes nunca en `mjosefa-cms`» tiene
