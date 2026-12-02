@@ -33,7 +33,7 @@ Ninguna.
 ## Reparto
 | Master | Dominio | Quién | Estado |
 |---|---|---|---|
-| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–6 publicadas (`webmcp v0.0.4`, `apptest v0.0.9`, `service_catalog v0.6.75`); P23 abierta; sigue fase I (`mjosefa-cms`) |
+| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–6 publicadas (`webmcp v0.0.5`, `apptest v0.0.9`, `service_catalog v0.6.76`); fase I hecha en local, IA-CATALOG-01…05 nivel 1 🟢; espera revisión |
 | [BROWSER_ASSISTANT_MASTER_PLAN.md](BROWSER_ASSISTANT_MASTER_PLAN.md) | **Asistente**: modelo en el navegador (`wllama`), botón y panel (`components`), configuración por equipo, laboratorio de medición, historias nivel 2, arnés `agent` (D15) | Antigravity | 🟢 publicadas fases 1–4 (`sitec v0.2.117`, `llm v0.2.6`, `agentcontext v0.3.6`, `wllama v0.0.2`, `agent v1.1.27`, `widget v0.6.57`, `components v0.8.84`, `layout v0.3.147`, `apptest v0.0.8`); pendiente fase L y bandera `devflow` |
 
 **Reglas de trabajo en paralelo (misma máquina, local):**
@@ -46,6 +46,7 @@ Ninguna.
 - Integración final (fase I del master de herramientas): las dos piezas en `mjosefa-cms`, IA-CATALOG-01…05 en ambos niveles.
 
 ## Bloqueos
+- 2026-12-02 · **Para Antigravity (`wllama`)**: `wllama/engine_wasm.go:24` carga `/wllama.js` con `new Function("u","return import(u)")`, y la CSP de la app (`script-src 'self' 'wasm-unsafe-eval'`, `require-trusted-types-for 'script'`) lo bloquea: en `mjosefa-cms` el motor no va a cargar. `webmcp v0.0.5` tuvo el mismo defecto y lo resolvió con `<script type=module>` cuya URL avala una política de Trusted Types que solo acepta esa ruta (`webmcp/register_wasm.go`, `loadPolyfill`). También: `apptest/session.go` tiene un cambio local mío (`FillField` con `type=color`); se publica junto con tu próximo `gopush` de `apptest`.
 - 2026-12-02 · **Para Antigravity (BROWSER_ASSISTANT fase 4, `apptest/assistant.go`)**: `ExpectAgentCalled` nunca va a pasar. Arma el sufijo con `action.String()`, que da letras (`".specialty.u"`), en vez de `action.Verb()` (`".specialty.update"`), y lee `window.__webmcpCalls`, que ningún repo escribe. Las historias de nivel 2 se trabarán ahí. Aviso: AGENT_TOOLS D22 cambió `agent` (`ToolSource.Available() []llm.ToolDef`, sin `ScreenTool`, `agent v1.1.28`), y `webmcp v0.0.4` responde al agente con la forma de resultado MCP (`{content, isError}`).
 
 ## Relación con otras olas
