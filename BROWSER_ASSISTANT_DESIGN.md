@@ -1,7 +1,7 @@
 # Asistente de IA en el navegador — diseño y gate de API (`api-design`)
 
 > **Estado:** ALINEADO CON D17–D19 · 2026-12-02 · Cubre D5, D6, D8, D9, D10, D11 (nivel 2), D12, D14, D15, D16 y D19 de [WEBMCP_FORMS_MASTER_PLAN.md](WEBMCP_FORMS_MASTER_PLAN.md) y [BROWSER_ASSISTANT_MASTER_PLAN.md](BROWSER_ASSISTANT_MASTER_PLAN.md).
-> **Costura con herramientas (D12, D19):** este dominio consume el estándar WebMCP mediante el lado lector de `webtyp/webmcp` (`Available() []mcp.Tool`, `Run(ctx, name, input)`) y recibe el cambio de pantalla vía `view.ScreenWatcher{ScreenShown(view.Screen)}` (D19, entregado en `layoutapp.Tools.ScreenWatchers`).
+> **Costura con herramientas (D12, D19):** este dominio consume el estándar WebMCP mediante el lado lector de `webtyp/webmcp` (`Available() []llm.ToolDef`, D22 de AGENT_TOOLS, `Run(ctx, name, input)`) y recibe el cambio de pantalla vía `view.ScreenWatcher{ScreenShown(view.Screen)}` (D19, entregado en `layoutapp.Tools.ScreenWatchers`).
 
 ---
 
@@ -117,7 +117,7 @@ package agent
 // Firma idéntica al lado lector de webtyp/webmcp (D15, regla 11 de api-harness):
 // cero adaptador en producción y trivial de doblar en pruebas nativas.
 type ToolSource interface {
-	Available() []mcp.Tool
+	Available() []llm.ToolDef
 	Run(ctx *context.Context, name, inputJSON string) (string, error)
 }
 

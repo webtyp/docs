@@ -33,7 +33,7 @@ Ninguna.
 ## Reparto
 | Master | Dominio | Quién | Estado |
 |---|---|---|---|
-| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–4 publicadas (`webmcp v0.0.2`); sigue fase 5; P22 abierta (tipo que lee `agent`) |
+| [AGENT_TOOLS_MASTER_PLAN.md](AGENT_TOOLS_MASTER_PLAN.md) | **Herramientas**: qué se ofrece y abre (`model`, `definitioncheck`, `appkit`, `mcp`, `crud`), registro WebMCP (`webmcp`), historias nivel 1 (`apptest`), integración en `service_catalog` y `mjosefa-cms` | Claude | 🔵 fases 1–4 publicadas (`webmcp v0.0.3`; `agent` lee `[]llm.ToolDef`, D22); sigue fase 5 |
 | [BROWSER_ASSISTANT_MASTER_PLAN.md](BROWSER_ASSISTANT_MASTER_PLAN.md) | **Asistente**: modelo en el navegador (`wllama`), botón y panel (`components`), configuración por equipo, laboratorio de medición, historias nivel 2, arnés `agent` (D15) | Antigravity | 🟢 publicadas fases 1–4 (`sitec v0.2.117`, `llm v0.2.6`, `agentcontext v0.3.6`, `wllama v0.0.2`, `agent v1.1.27`, `widget v0.6.57`, `components v0.8.84`, `layout v0.3.147`, `apptest v0.0.8`); pendiente fase L y bandera `devflow` |
 
 **Reglas de trabajo en paralelo (misma máquina, local):**

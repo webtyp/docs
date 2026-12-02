@@ -60,7 +60,7 @@ agentTools := webmcp.New(screens.Browser.Caller, config.App)
 browser.Run(config.App, screens.Browser, layoutapp.New(layoutapp.Tools{Screens: devtools.Menu(), ScreenWatchers: []view.ScreenWatcher{agentTools}})) // D19
 // view (D19): type ScreenWatcher interface{ ScreenShown(s view.Screen) } — el layout llama al cambiar de pantalla
 // lado lector (D15), para webtyp/agent:
-tools := agentTools.Available()                 // []mcp.Tool de la pantalla abierta
+tools := agentTools.Available()                 // []llm.ToolDef de la pantalla abierta (D22)
 result, err := agentTools.Run(ctx, name, input) // ejecuta por document.modelContext.executeTool
 
 // apptest — historias de IA nivel 1 (D11)
