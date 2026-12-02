@@ -13,7 +13,18 @@ registre en `document.modelContext` (WebMCP) mientras está abierta. Termina int
 Probado en `appkit/tests/kit_test.go` (`TestMount_AgentsSeeWhatTheAppOpened`, `TestMount_AgentToolNeedsThePersonsPermission`).
 
 ## Preguntas abiertas
-Ninguna.
+**P23 — «Sin permiso» le llega al agente como jerga.** Lo que se ve: si la persona no tiene permiso, el agente recibe
+`rpc: 403 forbidden` y se lo repite así a la persona; la historia IA-CATALOG-04 no tiene una frase clara que comprobar. Causa:
+`model.ErrorKind` (`model/error.go:7-20`) no tiene «sin permiso»: `router.KindOfStatus(403)` da `ErrorInternal` (`router/problem.go:8-16`),
+así que `agenttools` no puede distinguirlo sin conocer HTTP.
+```go
+// A: model suma ErrorForbidden ↔ 403 en router; agenttools.Run traduce:
+if model.KindOf(err) == model.ErrorForbidden { done("", fmt.Err(errNoPermission, …)) } // «No tienes permiso para cambiar especialidad; pídelo a un administrador.»
+// B: agenttools mira err.(*rpc.Error).Status == 403 → importa el transporte del navegador (rompe D20: agenttools sin protocolo)
+// C: la historia comprueba ExpectRefused("403") → la persona sigue leyendo jerga
+```
+**Recomiendo A.** Acoplamiento: cada pieza conoce solo `model`; DRY: el servidor y el navegador ya clasifican con `KindOf`, y la pantalla
+también podría usarlo; Cero deuda: B y C dejan la jerga o atan `agenttools` a HTTP. Toca `model` y `router` (contrato). Respuesta:
 
 ## Decisiones por implementar
 D1–D4, D7 (registro), D11 (nivel 1) y D12 del índice, más:
@@ -31,7 +42,7 @@ Cerrado (publicado, sin pendientes): `model v0.2.28` · `definitioncheck v0.0.11
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
 | 0 | `webtyp/docs` | `AGENT_TOOLS_DESIGN.md`: gate de **api-design** (prior art con enlaces, prueba del novato, ledger, dónde va, qué borra) para `OfferedToAgents`, `AgentAsksFirst`, `OpenToAgents`, `mcp.ToolFor`, `webmcp` y los ayudantes de `apptest`; ecosystem search | 🔵 🟢 hecho 2026-12-02: [AGENT_TOOLS_DESIGN.md](AGENT_TOOLS_DESIGN.md) |
-| 6 | `service_catalog` | `SpecialtyModel`: ofrece las 4 acciones, `AgentAsksFirst: model.Delete`; IA-CATALOG-01…05 **nivel 1** en `stories/`; sección en `docs/TESTS.md` | 🔴 lista para empezar |
+| 6 | `service_catalog` | `SpecialtyModel`: ofrece las 4 acciones, `AgentAsksFirst: model.Delete`; IA-CATALOG-01…05 **nivel 1** en `stories/`; sección en `docs/TESTS.md` | 🔵 🟡 [Claude · 2026-12-02 13:10] en curso: `service_catalog/definition.go` (`SpecialtyModel` ofrece las 4 acciones, `AgentAsksFirst: model.Delete`), prueba de módulo de que `agenttools.For` arma las 4, `stories/ia_catalog_01…05_*.go`, `docs/TESTS.md` · IA-CATALOG-04 queda 🔴 hasta P23 · las historias corren en la fase I (la app abre la entidad) |
 | I | `mjosefa-cms` | `OpenToAgents: […SpecialtyModel]`; `Agents: mcp.Tools{}` y borrar `config/services/mcp.go` (sube a `appkit v0.2.69`, `mcp v0.3.40`); conectar la pieza del asistente con la línea que entregue BROWSER_ASSISTANT; `replace` locales; correr IA-CATALOG-01…05 niveles 1 y 2 | 🔴 tras 6 y fase E de BROWSER_ASSISTANT |
 | P | todos | revisión del dueño → publicar de abajo hacia arriba (`webmcp` → `apptest` → `service_catalog` → `mjosefa-cms`), quitar `replace`, cerrar | 🔴 al final |
 
