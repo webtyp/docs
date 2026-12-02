@@ -13,19 +13,29 @@ registre en `document.modelContext` (WebMCP) mientras está abierta. Termina int
 Probado en `appkit/tests/kit_test.go` (`TestMount_AgentsSeeWhatTheAppOpened`, `TestMount_AgentToolNeedsThePersonsPermission`).
 
 ## Preguntas abiertas
-**P22 — El asistente no puede leer las herramientas de `webmcp` sin código de pegamento.** Lo que se ve: en la fase I,
-`mjosefa-cms` tendría que copiar cada herramienta de un tipo a otro para que el asistente las vea. Causa: `webmcp.Tools.Available()`
-devuelve `[]agenttools.Tool` (`webmcp/webmcp.go:75`) y `agent.ToolSource` pide `[]agent.ScreenTool` (`agent/screen_tools.go:11-23`,
-de Antigravity), con los mismos 5 campos (Name, Description, InputSchema, ReadOnly, AskFirst/AsksFirst). Toca un contrato ajeno: decide el dueño.
+**P22 — El asistente no puede leer las herramientas de `webmcp` sin código de pegamento.** Lo que se ve: en la fase I
+`mjosefa-cms` no compila al pasar `webmcp` al asistente. Causa: `webmcp.Tools.Available()` devuelve `[]agenttools.Tool`
+(`webmcp/webmcp.go:75`) y `agent.ToolSource` pide `[]agent.ScreenTool` (`agent/screen_tools.go:11-23`, de Antigravity): mismos
+5 datos (Name, Description, InputSchema, ReadOnly, AsksFirst), dos tipos. Hechos que pesan: `agent` lo importan `agentworker`,
+`agentmemory`, `agenteval` y `mjosefa-cote`; hoy depende de `llm`, `mcp`, `model`, `agentcontext`, no de `crud`/`router`.
+`agenttools` depende de `crud`, `router`, `model`, `lang`, y su `Tool` trae `Run(input, caller, done)`. `agent` ya pasa cada
+herramienta al modelo como `llm.ToolDef{Name, Description, InputSchema}` (`llm/request.go:4`; `llm` solo depende de `context`, `fmt`).
 ```go
-// hoy: no compila
-assistant := agent.New(agent.Config{ScreenTools: agentTools}) // agentTools *webmcp.Tools
-// A: agent.ToolSource.Available() []agenttools.Tool; se borra agent.ScreenTool → la línea de arriba compila tal cual
-// B: webmcp importa agent y devuelve []agent.ScreenTool → webmcp (cable) depende del asistente (consumidor)
-// C: la app escribe un adaptador screenToolsOf(agentTools) que copia campo a campo
+assistant := agent.New(agent.Config{ScreenTools: agentTools}) // mjosefa-cms; agentTools *webmcp.Tools — hoy no compila
+// A: agent.ToolSource.Available() []agenttools.Tool         (se borra agent.ScreenTool)
+// B: webmcp importa agent: Available() []agent.ScreenTool     (agent no cambia)
+// C: la app escribe screenToolsOf(agentTools) que copia campo a campo (nadie cambia)
+// D: llm.ToolDef suma ReadOnly y AsksFirst; agenttools.Tool lo embebe; webmcp.Available() []llm.ToolDef;
+//    agent.ToolSource.Available() []llm.ToolDef                (se borra agent.ScreenTool)
 ```
-**Recomiendo A.** Acoplamiento: `agent` ya consume herramientas; depender de `agenttools` (que no conoce protocolo ni modelo) es
-la dirección correcta, B la invierte. DRY: un solo tipo de herramienta. Cero deuda: C repite el pegamento en cada app. Respuesta:
+| | Pros | Contras |
+|---|---|---|
+| A | 1 tipo; `agent` no se toca más que 3 archivos | `agent` y sus 4 consumidores (también `agentworker`, de servidor) pasan a depender de `crud`/`router`/`lang`; el asistente ve `Tool.Run` y podría ejecutar sin el chequeo «solo la pantalla abierta» de `webmcp.Run` |
+| B | `agent` (de Antigravity) no cambia | el cable depende de quien lo usa: `webmcp` arrastra `llm`, `mcp`, `agentcontext`, `unixid`; un segundo asistente obligaría a `webmcp` a importarlo también |
+| C | nadie cambia; cada lado libre | dos tipos para lo mismo para siempre; ~10 líneas copiadas en cada app (rompe DRY y la regla 11: el dueño del cable entrega ambos extremos) |
+| D | 1 tipo en la pieza más baja que ambos ya conocen; `agent` no suma dependencias; el asistente no ve `Run` | toca 3 repos (`llm`, `agenttools`, `agent`); `llm.ToolDef` carga 2 datos que el modelo no lee (son para la app: confirmar antes) |
+**Recomiendo D** (antes recomendé A sin ver que traía `crud` a `agent`). Acoplamiento: nadie depende de algo más alto; DRY: un tipo; cero deuda:
+sin pegamento por app; el costo es una vez (3 repos). Si no quieres que `llm` cargue las 2 marcas, **B** es la segunda. Respuesta:
 
 ## Decisiones por implementar
 D1–D4, D7 (registro), D11 (nivel 1) y D12 del índice, más:
