@@ -43,7 +43,7 @@ Cerrado (publicado, sin pendientes): `model v0.2.28` · `definitioncheck v0.0.11
 |---|---|---|---|
 | 0 | `webtyp/docs` | `AGENT_TOOLS_DESIGN.md`: gate de **api-design** (prior art con enlaces, prueba del novato, ledger, dónde va, qué borra) para `OfferedToAgents`, `AgentAsksFirst`, `OpenToAgents`, `mcp.ToolFor`, `webmcp` y los ayudantes de `apptest`; ecosystem search | 🔵 🟢 hecho 2026-12-02: [AGENT_TOOLS_DESIGN.md](AGENT_TOOLS_DESIGN.md) |
 | I | `mjosefa-cms` | `OpenToAgents: []*model.Definition{&servicecatalog.SpecialtyModel}`; `Agents: mcp.Tools{}` y borrar `config/services/mcp.go`; en `web/browser/main.go`: `webmcp.New(screens.Browser.Caller, config.App)` → `layoutapp.Tools{ScreenWatchers: …}` y `agent.Config{ScreenTools: …}` (con la línea de BROWSER_ASSISTANT); `Given.AddColor` (pantalla de paleta) en `tests/stories_test.go`; subir a `appkit v0.2.69`, `mcp v0.3.40`, `agenttools v0.0.4`, `webmcp v0.0.4`, `service_catalog v0.6.75`, `apptest v0.0.9`; correr IA-CATALOG-01…05 nivel 1 (y nivel 2 con BROWSER_ASSISTANT) | 🔴 lista (nivel 1); nivel 2 tras fase E de BROWSER_ASSISTANT |
-| P | todos | revisión del dueño → publicar de abajo hacia arriba (`webmcp` → `apptest` → `service_catalog` → `mjosefa-cms`), quitar `replace`, cerrar | 🔴 al final |
+| P | `mjosefa-cms` | revisión del dueño de la fase I → commit de `mjosefa-cms` sin `replace` de esta ola (las librerías ya están publicadas), cerrar el master | 🔴 al final |
 
 **Historias de IA de este dominio (nivel 1, sin modelo):** IA-CATALOG-01 cambiar color de Pediatría · 02 agregar
 «Kinesiología» (KI) · 03 la herramienta de borrar lleva `consequentialHint` · 04 sin permiso → «sin permiso» ·
