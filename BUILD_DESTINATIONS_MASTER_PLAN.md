@@ -15,9 +15,10 @@
 | Trabajo | Dónde |
 |---|---|
 | D24: borrar la etiqueta `browser` (4 herramientas + 7 archivos de prueba de módulos) | [`devflow/docs/PLAN_BROWSER_TAG.md`](https://github.com/webtyp/devflow/blob/main/docs/PLAN_BROWSER_TAG.md) |
-| D21 limpieza: `router/layoutscan` todavía enseña `server.go`/`browser.go` | [`router/docs/PLAN_FILES_AND_COOKIES.md`](https://github.com/webtyp/router/blob/main/docs/PLAN_FILES_AND_COOKIES.md) |
 | `appkit/browser` (par `notices`, nombre fuera de los lados) | [`appkit/docs/PLAN_SIDES.md`](https://github.com/webtyp/appkit/blob/main/docs/PLAN_SIDES.md) |
 | Demo `seed/demo.go` de `alert_manager` | `alert_manager/docs/PLAN.md` (parte 2) |
 | Demo `seed.Demo` de `access` (borra `web/browser/main.go`) | [`access/docs/PLAN.md`](https://github.com/webtyp/access/blob/main/docs/PLAN.md) |
+
+**Hecho después del cierre:** D21 limpieza (`layoutscan` sin reglas de etiquetas, acepta `backend/`, `frontend/`, `buildassets/` y `web/webworkers/`); `router/mock` y `router/routertest` pasan a `router/backend/` (simulan un transporte de servidor).
 
 **Sin objeto:** D22 (un solo compilador de `browser.wasm`): desde FRONTEND_JS la página sale de `goesm` y solo `sitec` compila con TinyGo (Workers). Fase 1 (`goflare` sin versión horneada): hecha. El bloqueo D16 vs D23 lo resolvió ARCHITECTURE D50 (`view.Layout`: `appkit` no importa `layout`).

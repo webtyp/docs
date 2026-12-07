@@ -10,7 +10,7 @@
 | Subida de un archivo crudo con límite por `Content-Length` | existe pero **aparte de `crud`**: `cloudflare/files.Store.Mount` (`PUT prefix`, clave minteada por el servidor, 201 + clave) | `cloudflare/files/files.go` |
 | Contrato de almacén de archivos | existe: `files.Store` = `ReadFile`, `WriteFile`, `AppendFile`, `RemoveFile`; implementaciones `mem`, `disk`, `opfs` | `files/files.go` |
 | Un campo que valida bytes | **no existe**: `model.Kind.Validate(value string)` valida texto | `model/kind.go` |
-| Leer el query de la petición | **existe a medias**: `router.QueryOf(path)` y `router.QueryReader(query)` ya leen un query como un registro, y `Decode` los usa; pero `Context.Path()` **no significa lo mismo en todos los transportes**: en `httpd` y en `router/mock` incluye el `?query`, en `cloudflare/edge` es solo la ruta. Un manejador no puede leer el query igual en todos | `router/query_codec.go`, `server/httpd/adapter.go:42`, `cloudflare/edge/edge.go:78` |
+| Leer el query de la petición | **existe a medias**: `router.QueryOf(path)` y `router.QueryReader(query)` ya leen un query como un registro, y `Decode` los usa; pero `Context.Path()` **no significa lo mismo en todos los transportes**: en `httpd` y en `router/backend/mock` incluye el `?query`, en `cloudflare/edge` es solo la ruta. Un manejador no puede leer el query igual en todos | `router/query_codec.go`, `server/httpd/adapter.go:42`, `cloudflare/edge/edge.go:78` |
 | Un `Create` de `crud` con cuerpo que no es JSON | **no existe**: `stored_entity_create.go` decodifica el cuerpo con `Decode` a la lista de registros | `crud/stored_entity_create.go` |
 
 ## Diseño (cada pieza en el repo que ya es su dueño)
@@ -57,7 +57,7 @@ Descarga: `GET /api/<module>/<entity>/file?id=…` (la misma comprobación de pe
 `router/conformance` ya es el contrato ejecutable de `router.Router` y lo pasan `server/httpd` y `cloudflare/edge`. Ahí es donde se escribió la regla que hoy falta: **`Path()` es solo la ruta y `RawQuery()` es el query, igual en todos**. Dos cambios:
 
 1. Cláusulas nuevas en `conformance.Run` (se sirve una petición `POST /x?a=1&b=dos` por el transporte real): `Path()` = `/x`; `RawQuery()` = `a=1&b=dos`; sin query → `""`; `router.QueryReader(RawQuery())` lee los campos igual; el cuerpo crudo llega intacto con su `Content-Length`.
-2. Una suite hermana `conformance.RunContext(t, new func(method, target string, body []byte) router.Context)` para los contextos que se construyen **desde una dirección** y no pasan por un `Router` (hoy `router/mock`). Los de `crud` en `loopback` y `mcp/harvest.go` no tienen URL (se llama una operación por nombre): `Path()` y `RawQuery()` responden vacío y cada uno lo prueba con una prueba propia, no con `RunContext`. Un transporte nuevo que no la pase no entra al framework.
+2. Una suite hermana `conformance.RunContext(t, new func(method, target string, body []byte) router.Context)` para los contextos que se construyen **desde una dirección** y no pasan por un `Router` (hoy `router/backend/mock`). Los de `crud` en `loopback` y `mcp/harvest.go` no tienen URL (se llama una operación por nombre): `Path()` y `RawQuery()` responden vacío y cada uno lo prueba con una prueba propia, no con `RunContext`. Un transporte nuevo que no la pase no entra al framework.
 
 Este plan va primero (plan 1 de abajo) y los otros repos lo llaman al migrar su transporte.
 
@@ -65,13 +65,13 @@ Este plan va primero (plan 1 de abajo) y los otros repos lo llaman al migrar su 
 
 | # | Repo | Qué | Depende de |
 |---|---|---|---|
-| 1 | `router` + los 4 transportes (`server/httpd`, `cloudflare/edge`, `router/mock`, el loopback de `crud`) | `Context.Query` | — |
+| 1 | `router` + los 4 transportes (`server/httpd`, `cloudflare/edge`, `router/backend/mock`, el loopback de `crud`) | `Context.Query` | — |
 | 2 | `input` | `input.File`, `FileKind` | `filetype` |
 | 3 | `model`, `definitionc`, `definitioncheck` | campo de archivo: columnas `<name>_type`/`_size`, un solo archivo por tabla, SVG/HTML rechazados al declarar | 2 |
 | 4 | `crud` | camino de `Create` de archivo, ruta de descarga, limpieza | 1, 2, 3 |
 | 5 | `appkit` | entrega `files.Store` a cada entidad con archivo, desde `config/` | 4 |
 | 6 | `cloudflare/r2` | adaptador R2 al contrato `files.Store` (hoy `r2.Bucket` es `Put`/`Get`) | — |
-| 7 | `view` | widget de subida (valida con `ValidateFile`, comprime con `image/browser`, envía el archivo crudo). **Además (FICHA_CLINICA_DOCUMENTOS D17, 2026-12-04):** el propio campo es la zona: se sueltan uno o varios archivos encima, o un clic en el mismo campo abre «elegir archivos» (un control; WCAG 2.2 2.5.7); una fila por archivo; lo dibuja `form` para todo campo `input.FileKind` | 2, 4 |
+| 7 ✅ | `form`, `view`, `layout/crudview` (2026-12-07: `form.OnFileChosen`, `view.FileSaver`, `dom.OnFilesChosen`) | widget de subida (valida con `ValidateFile`, comprime con `image/browser`, envía el archivo crudo). **Además (FICHA_CLINICA_DOCUMENTOS D17, 2026-12-04):** el propio campo es la zona: se sueltan uno o varios archivos encima, o un clic en el mismo campo abre «elegir archivos» (un control; WCAG 2.2 2.5.7); una fila por archivo; lo dibuja `form` para todo campo `input.FileKind` | 2, 4 |
 | 8 | `misitio` | migra a `crud`: desaparecen `UploadAsset` y `files.Store.Mount`; logos y favicon como PNG/JPG/WebP | 4–7 |
 
 ## Preguntas para ti
