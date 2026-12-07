@@ -14,7 +14,6 @@
 | `access`: demo `seed.Demo`, 4 pruebas, 12 traducciones | [`access/docs/PLAN.md`](https://github.com/webtyp/access/blob/main/docs/PLAN.md) |
 | `alert_manager` parte 2: pantalla, demo, pruebas, 65 traducciones | `alert_manager/docs/PLAN.md` |
 | `appointment_booking`: 73 traducciones, 1 aviso de `langc` | `appointment_booking/docs/PLAN.md` |
-| `payment_manager` (3 avisos) y `clinical_encounter` (4 avisos) de reutilización de `langc` | su `docs/PLAN.md`; esperan la decisión del dueño sobre errores constantes tipados |
 | Daemon de `app` que a veces no restaura proyectos tras actualizarse | [`app/docs/BUG.md`](https://github.com/webtyp/app/blob/main/docs/BUG.md) |
 
-Cerrados al cerrar: `pharmacy_manager` v0.1.87 (`TestTenant_EmptyTenantRefused`), `transbank` v0.2.77 y `tuu` v0.2.80 sobre `payment_manager` v0.4.83, `network_manager` v0.1.129, `alert_manager` v0.1.52, `crud` v0.0.26 (`ErrNoList`), `ddl` v0.0.62 (`ddl.Capture` en 15 repos), `sitec` v0.2.122, `rpc` v0.2.39, `service_catalog` v0.6.80; `gopush` publica submódulos anidados (`stories/vX`).
+Cerrados al cerrar: `clinical_encounter` y `payment_manager` con `langc` en 0 avisos (mensajes reescritos sin frases repetidas, claves viejas borradas) y `sides` en 0; `pharmacy_manager` v0.1.87 (`TestTenant_EmptyTenantRefused`), `transbank` v0.2.77 y `tuu` v0.2.80 sobre `payment_manager` v0.4.83, `network_manager` v0.1.129, `alert_manager` v0.1.52, `crud` v0.0.26 (`ErrNoList`), `ddl` v0.0.62 (`ddl.Capture` en 15 repos), `sitec` v0.2.122, `rpc` v0.2.39, `service_catalog` v0.6.80; `gopush` publica submódulos anidados (`stories/vX`).
