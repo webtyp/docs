@@ -71,7 +71,7 @@ Este plan va primero (plan 1 de abajo) y los otros repos lo llaman al migrar su 
 | 4 | `crud` | camino de `Create` de archivo, ruta de descarga, limpieza | 1, 2, 3 |
 | 5 | `appkit` | entrega `files.Store` a cada entidad con archivo, desde `config/` | 4 |
 | 6 | `cloudflare/r2` | adaptador R2 al contrato `files.Store` (hoy `r2.Bucket` es `Put`/`Get`) | — |
-| 7 | `view` | widget de subida (valida con `ValidateFile`, comprime con `image/browser`, envía el archivo crudo) | 2, 4 |
+| 7 | `view` | widget de subida (valida con `ValidateFile`, comprime con `image/browser`, envía el archivo crudo). **Además (FICHA_CLINICA_DOCUMENTOS D17, 2026-12-04):** el propio campo es la zona: se sueltan uno o varios archivos encima, o un clic en el mismo campo abre «elegir archivos» (un control; WCAG 2.2 2.5.7); una fila por archivo; lo dibuja `form` para todo campo `input.FileKind` | 2, 4 |
 | 8 | `misitio` | migra a `crud`: desaparecen `UploadAsset` y `files.Store.Mount`; logos y favicon como PNG/JPG/WebP | 4–7 |
 
 ## Preguntas para ti

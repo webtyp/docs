@@ -1,41 +1,23 @@
 # Destinos de compilación — master plan
-> **Status:** IN PROGRESS · 2026-11-17 · sin preguntas abiertas; D21–D24 decididas y sin construir; la fase 3 la ejecuta Antigravity por EXECUTION_ORDER paso 17c (orden del dueño: sin revisión previa); las fases 4 y 5 (herramientas) tienen su plan por escribir, después de la puerta C de EXECUTION_ORDER. El tamaño del wasm pasó a WASM_SIZE_MASTER_PLAN.
+> **Status:** CLOSED · 2026-12-07 · las reglas viven en el skill **project-layout** («Sides»); lo que queda está en el plan de cada repo (tabla de abajo); el detalle de las decisiones, en git.
 
-**Qué es:** que la **carpeta de `web/` diga a qué binario va** (`web/browser/`, `web/server/`, `web/edge/`) y que cada binario compile solo lo suyo, sin que backend y front se mezclen. Sale de `misitio` (Worker de Cloudflare probado en local): `wasm` no distingue Worker de navegador y `client.wasm` llegó a 682 KB gzip contra un presupuesto de 512 KB.
+**Qué fue:** que cada binario compile solo lo suyo y que el código de servidor nunca llegue al navegador. Nació de `misitio` (Worker de Cloudflare).
 
-**Las reglas viven en los skills, no aquí:** un `main` por carpeta de `web/` sin etiqueta de destino, salida única en `web/`, rutas relativas al directorio de trabajo, `wasm`/`!wasm` para la plataforma y `browser`/`!browser` hasta que se construya D24, que la borra (D1–D20, cerradas). Cada destino se prueba en su plataforma con `gotest` (D16).
+## Cómo quedó (D34 y su aclaración, congeladas)
 
-## Preguntas abiertas
+- **Lados por carpeta e imports, nunca por etiqueta:** la raíz es compartida y lleva también el código de navegador que compila en las dos plataformas; `backend/` = servidor y edge (lo único que se aísla); `frontend/` solo para lo que importa `syscall/js`; `buildassets/` = código que corre mientras `sitec` construye y nunca se entrega (marcador `webtyp.com/buildassets`). Lo generado por `definitionc` va en la raíz.
+- **Una sola etiqueta:** `wasm` en el `main.go` de un Web Worker. La página y el edge son JS (`goesm`).
+- **El candado:** `sitec.BuildBrowserModule` rechaza un navegador que alcance `net`, `net/http`, `database/sql`, `os/exec`, un paquete `backend` o código de construcción, nombrando la cadena; `os`, `io/fs` y `path/filepath` se rechazan cuando un paquete no estándar los importa directo (`sitec` v0.2.122). `gotest` lista por repo las etiquetas viejas y los imports cruzados (`sides ⚠️ N`).
+- **Las ~490 etiquetas viejas** se quitan con el próximo cambio de cada repo, como las traducciones de `langc` (regla en **project-layout**); no hay ola.
 
-Ninguna.
+## Lo que queda, y dónde vive
 
-## Decisiones por implementar
+| Trabajo | Dónde |
+|---|---|
+| D24: borrar la etiqueta `browser` (4 herramientas + 7 archivos de prueba de módulos) | [`devflow/docs/PLAN_BROWSER_TAG.md`](https://github.com/webtyp/devflow/blob/main/docs/PLAN_BROWSER_TAG.md) |
+| D21 limpieza: `router/layoutscan` todavía enseña `server.go`/`browser.go` | [`router/docs/PLAN_FILES_AND_COOKIES.md`](https://github.com/webtyp/router/blob/main/docs/PLAN_FILES_AND_COOKIES.md) |
+| `appkit/browser` (par `notices`, nombre fuera de los lados) | [`appkit/docs/PLAN_SIDES.md`](https://github.com/webtyp/appkit/blob/main/docs/PLAN_SIDES.md) |
+| Demo `seed/demo.go` de `alert_manager` | `alert_manager/docs/PLAN.md` (parte 2) |
+| Demo `seed.Demo` de `access` (borra `web/browser/main.go`) | [`access/docs/PLAN.md`](https://github.com/webtyp/access/blob/main/docs/PLAN.md) |
 
-| # | Decisión | Dónde se implementa |
-|---|---|---|
-| D19 | `ui/` de un módulo sin etiqueta (los productores de assets siguen `!wasm`) | cada módulo, al migrarlo (D62) |
-| D21 (P10, P8) | **Backend y front se separan por paquete, nunca por etiqueta dentro de un paquete**; los imports deciden qué entra al wasm. Vale para `appkit`, para `config/` de la app y para los módulos propios de una app (`modules/<m>/ui/`, mismo molde que un módulo reutilizable). Reemplaza D6 (`server.go` `!browser` / `browser.go` `browser`) | `appkit`, `config` de las apps |
-| D21 revisión | Hecha: el candado de imports del navegador, cerrado 2026-11-29 con `sitec.BuildBrowserModule` (sin etiquetas `!wasm`; ola BROWSER_OUTPUT, cerrada 2026-11-30) | `sitec` |
-| D21 limpieza | Lo que hoy **enseña** la regla vieja: `router/layoutscan/layoutscan.go:199` (el mensaje manda a crear `server.go` `!browser` y `browser.go` `browser`) y `:227` (lo exige); el skill `app-modules` (líneas 10–36, contradice a `project-layout`); D65 de ARCHITECTURE (`modules_server.go` `!browser` / `modules_browser.go` `browser`). En `mjosefa-cms`: `web/public/client.wasm` (8 de octubre, 7,5 MB) huérfano junto a `browser.wasm` | `router`, `devskills`, ARCHITECTURE_MASTER_PLAN, `mjosefa-cms` |
-| D22 (P7) | **Un solo lugar compila `browser.wasm`** con los flags de producción; lo usan `app`, `sitec` y el release. Hoy hay tres juegos de flags: `app/client_builder_init.go:63` (`-opt=z -no-debug -panic=trap`), `sitec/wasm_builder_exec.go:131` (`-opt=2 -no-debug`) y `misitio/tests/client_size_test.go` (sin flags). `sitec` sigue existiendo (no hay reemplazo: fue un error del chat) | `gobuild` o `tinygo` (paso 0 de `api-design` en el plan), `app`, `sitec` |
-| D23 (P11) | Nombres de D21: el kit es `appkit` (solo `App`), `appkit/backend` (`Backend`, `Server`, `Build`, `Deps`, el ingreso) y `appkit/browser` (`Browser`, `Run`, `NewSession`); la app es `config` (solo `App`), `config/services` (`Backend`, `Server`, `Schema`, `MCPTools`) y `config/screens` (`Browser`). Se escribe `backend.Build(config.App, services.Backend, services.Server, dsn, services.Schema)` y `browser.Run(config.App, screens.Browser, layout)` | `appkit`, `mjosefa-cms`, `server` (genera los `main`) |
-| D24 (P12) | **Se borra la etiqueta `browser`**: queda un solo eje, `wasm`/`!wasm`, y `dev` como única etiqueta propia. `app` deja de pasar `-tags browser`, `gotest` falla si un archivo la lleva, `goflare` ya no necesita rechazarla. Hoy la llevan: 6 archivos de `appkit`, `config/` y `web/browser/main.go` de `mjosefa-cms`, `clinical_encounter/view.go`, `clinical_encounter/ui/browser.go`, `supply_manager/web/browser.go` | `appkit`, `app`, `devflow`, `goflare`, 2 módulos, `mjosefa-cms`, skills |
-
-## Fases
-
-| Fase | Repo | Qué | Estado |
-|---|---|---|---|
-| 1 | `goflare` | `action.yml` deja de hornear la versión (`goflare/docs/PLAN.md`); la guardia de `-tags browser` sale del plan (D24) | ⬜ corregir el plan y despachar |
-| 2 | `veltylabs/misitio` | Migrar a D18 | cerrada (Claude, 2026-11-29): `misitio` v0.0.26 con `web/{browser,server,edge}/main.go`, sin `.build/`; `goflare build` compila el Worker (JS, 399 KB gzip) y el panel (`script.js`, 101 KB gzip); tests de servidor `!wasm` como `mjosefa-cms`. La declaración de despliegue (DEPLOY_WIZARD) no se tocó |
-| 3 | `appkit`, `server`, `mjosefa-cms`, `devskills` | D21 + D23 + archivos de D24 (ejecutado en EXECUTION_ORDER paso 17c) | ✅ publicado 2026-11-17 (puerta C): `appkit` v0.2.37 · `server` v0.2.128 · `clinical_encounter` v0.2.81 · `devskills` v0.0.51 · `mjosefa-cms` v0.0.125 |
-| 4 | `router`, `devflow`, `app`, `sitec`, `lang`, `goflare`, `devskills` | D21 revisión y limpieza, y D24 en las herramientas que conocen la etiqueta: `devflow/buildtag.go:21` y `gotest_destinations.go:34`, `app/client_builder_init.go:33,48,63`, `sitec/wasm_builder_exec.go:19` y `reach.go:61`, `lang/langc/scan.go:34`, `goflare/config.go:215`, `router/layoutscan/layoutscan.go:51,199,227`. Ya existe `gobuild/depguard.go` (`CheckForbiddenImports`): reusar para la revisión de imports | ⬜ 🧠 plan por escribir, después de la puerta C (hasta entonces pasar `-tags browser` no hace daño: ningún archivo la lleva) |
-| 5 | `gobuild` o `tinygo`, `app`, `sitec` | D22: un solo compilador de `browser.wasm` con un solo juego de flags | ⬜ plan por escribir |
-| 7 | `service_catalog`, `supply_manager`, `alert_manager` | El demo de un módulo es `seed/demo.go` (`seed.Demo`), no `web/`: borrar `service_catalog/web/` y `supply_manager/web/` (sobras), y `supply_manager` y `alert_manager` no tienen `seed/demo.go` | ⬜ por hacer |
-
-## Bloqueos
-- 2026-11-17 · ARCHITECTURE D16 dice que `appkit.Browser` pasa a `layout/app`; D23 lo deja en `appkit/browser`.
-
-## Relación con otras olas
-
-- **WASM_SIZE**: recibe lo que es tamaño del binario (antes P13/D25 de aquí); su D2 se construye en el compilador único de D22.
-- **ARCHITECTURE (D62–D75)** y **EXECUTION_ORDER** (paso 17): D21 + D23 cambian lo que publica el paso 17; **DEPLOY_WIZARD** (re-layout de `misitio`, D34 `config/deploy.go` con `//go:build deploy` sin cambios); **TIME_UNITS** ola 2e (apps) y **SELFHOST_DEPLOY** (migrar al arrancar, antes P9: hoy lo genera `migrate/main.go` en la raíz de la app, `project-layout`) esperan esta ola.
+**Sin objeto:** D22 (un solo compilador de `browser.wasm`): desde FRONTEND_JS la página sale de `goesm` y solo `sitec` compila con TinyGo (Workers). Fase 1 (`goflare` sin versión horneada): hecha. El bloqueo D16 vs D23 lo resolvió ARCHITECTURE D50 (`view.Layout`: `appkit` no importa `layout`).
