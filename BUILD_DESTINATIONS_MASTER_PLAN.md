@@ -14,11 +14,8 @@
 
 | Trabajo | Dónde |
 |---|---|
-| D24: borrar la etiqueta `browser` (4 herramientas + 7 archivos de prueba de módulos) | [`devflow/docs/PLAN_BROWSER_TAG.md`](https://github.com/webtyp/devflow/blob/main/docs/PLAN_BROWSER_TAG.md) |
-| `appkit/browser` (par `notices`, nombre fuera de los lados) | [`appkit/docs/PLAN_SIDES.md`](https://github.com/webtyp/appkit/blob/main/docs/PLAN_SIDES.md) |
-| Demo `seed/demo.go` de `alert_manager` | `alert_manager/docs/PLAN.md` (parte 2) |
-| Demo `seed.Demo` de `access` (borra `web/browser/main.go`) | [`access/docs/PLAN.md`](https://github.com/webtyp/access/blob/main/docs/PLAN.md) |
+| `appkit/browser` (par `notices`, nombre fuera de los lados). **Pregunta (diseño, contrato público):** el cliente `sse` solo compila en wasm y renombrar `appkit/browser` rompe consumidores nativos (`mjosefa-cms` `config/screens`, `tests/menu_test.go`; plantillas de `appkitc`). A) `appkit/frontend` con `notices.go` importando `sse`: los consumidores nativos se mudan o `sse` cliente compila nativo; C) paquete compartido renombrado (p. ej. `appkit/session`) con `Browser.Notices func() events.Subscriber` que inyecta el `main` generado desde `appkit/frontend`. Recomendado C (D34: lo que difiere por plataforma lo pasa el `main`). | [`appkit/docs/PLAN_SIDES.md`](https://github.com/webtyp/appkit/blob/main/docs/PLAN_SIDES.md) |
 
-**Hecho después del cierre:** D21 limpieza (`layoutscan` sin reglas de etiquetas, acepta `backend/`, `frontend/`, `buildassets/` y `web/webworkers/`); `router/mock` y `router/routertest` pasan a `router/backend/` (simulan un transporte de servidor).
+**Hecho después del cierre:** D21 limpieza (`layoutscan` sin reglas de etiquetas, acepta `backend/`, `frontend/`, `buildassets/` y `web/webworkers/`); `router/mock` y `router/routertest` pasan a `router/backend/` (simulan un transporte de servidor). D24: no queda etiqueta `browser` (`devflow` la rechaza en pruebas, `sitec` v0.2.125, `goflare` v0.5.121, `lang` v0.1.25 y los 7 módulos); demos `seed.Demo` de `access` v0.0.82 y `alert_manager` v0.1.54.
 
 **Sin objeto:** D22 (un solo compilador de `browser.wasm`): desde FRONTEND_JS la página sale de `goesm` y solo `sitec` compila con TinyGo (Workers). Fase 1 (`goflare` sin versión horneada): hecha. El bloqueo D16 vs D23 lo resolvió ARCHITECTURE D50 (`view.Layout`: `appkit` no importa `layout`).
