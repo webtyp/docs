@@ -1,5 +1,5 @@
 # Mejoras de arquitectura — master plan
-> **Status:** CLOSED · 2026-12-07 · D1–D85 entregadas y verificadas en el código; D86 y D88 construidas; D87, en el plan de su repo; el detalle de cada decisión, en git · Diagrama: [diagrams/TRANSPORT_CRUD_ARCHITECTURE.md](diagrams/TRANSPORT_CRUD_ARCHITECTURE.md) · Diseño vigente: [CRUD_BY_DECLARATION_DESIGN.md](CRUD_BY_DECLARATION_DESIGN.md)
+> **Status:** CLOSED · 2026-12-07 · D1–D85 entregadas y verificadas en el código; D86, D88 y D89 (una tabla hija se muestra en el formulario de su padre: `ShownInParentForm` en su clave foránea, `Children()` generado, `crudview` la dibuja) construidas; D87, en el plan de su repo; el detalle de cada decisión, en git · Diagrama: [diagrams/TRANSPORT_CRUD_ARCHITECTURE.md](diagrams/TRANSPORT_CRUD_ARCHITECTURE.md) · Diseño vigente: [CRUD_BY_DECLARATION_DESIGN.md](CRUD_BY_DECLARATION_DESIGN.md)
 
 **Qué fue:** corregir defectos de diseño entre librerías. Resultado: `crud` por declaración (`definition.go` → `definitionc` → reglas `rule_<entidad>_<acción>.go` que responden `crud.RuleAnswer`), REST estándar en el cable, llamadas externas en `externalcalls`, transacciones y revisión en `crud`, conformancia por contrato (`storage`, `crud`), módulos sin `appkit` ni otros módulos, ingreso por modos de `auth`, y los 18 módulos migrados.
 
