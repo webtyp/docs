@@ -3,7 +3,7 @@
 
 **Disparador:** `mjosefa-cms` corre en un servidor propio dentro de la red del consultorio y depende de ~11 módulos
 `veltylabs/*` y ~40 librerías `webtyp/*`. Cuando el dev publica una versión de la app, tiene que llegar sola al servidor
-sin cortar una atención. [DEPLOY_WIZARD_MASTER_PLAN.md](DEPLOY_WIZARD_MASTER_PLAN.md) no lo cubre: su único `Target` es
+sin cortar una atención. DEPLOY_WIZARD (cerrada; diseño en `deploy/docs/DEPLOY_WIZARD_DESIGN.md`) no lo cubre: su único `Target` es
 `goflare.Worker` (nube) y D16 borró el puller/SSH/webhook por falta de consumidor, dejando previsto un `deploy.Target` de
 servidor propio.
 
@@ -87,6 +87,8 @@ importar `goflare`).
 administrador lo aplica; (2) apagar y encender el servidor con una versión pendiente → se instala sola antes de recibir
 clientes y estos esperan sin perder datos; (3) migración fallida o `/health` rojo → queda la versión anterior; (4) una
 versión sin firma válida se rechaza.
+
+**Aceptación pendiente del asistente de despliegue a Cloudflare (venía de DEPLOY_WIZARD, cerrada 2026-12-15), la hace el dueño:** dos máquinas y dos personas, cada una solo con `gh auth login` y su token de arranque de Cloudflare en su keyring. (1) `deploy_status` sobre `misitio` lista lo que falta, sin valores; (2) `deploy_guide` guía y cada valor se escribe solo en el asistente de la TUI; (3) `deploy_provision` + `deploy_release` dejan el Worker respondiendo; (4) la segunda persona repite sin recibir nada de la primera; (5) ningún secreto en `.env`, repo ni chat. Requiere que `misitio` pase `sides`. Si falla: anotar paso y mensaje aquí y abrir un plan en `app`.
 
 ## Bloqueos
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Propuesta P8 — botones del registro elegido</title>
+<style>
+:root{--amber:#e8a33d;--ink:#1f2330;--muted:#6b7080;--line:#cfd2da;--card:#e4e4ea;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(120deg,#5b5ef0,#2a9fe0);width:1200px;padding-bottom:14px}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;color:#fff}header h1{margin:0;font-size:32px}
+main{display:grid;grid-template-columns:2fr 1fr;gap:10px;padding:0 12px}
+.card{background:var(--card);border-radius:8px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.ro{font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.in{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:36px}
+.help{font-size:12px;color:var(--muted);margin-top:3px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.btn{background:linear-gradient(120deg,#5b5ef0,#2a9fe0);color:#fff;border-radius:8px;padding:10px 22px;font-weight:600}
+.row{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.row.sel{background:var(--amber);border-color:var(--amber)}.row small{display:block;color:#444}
+.tag{font-size:12px;border:1px solid #0003;border-radius:4px;padding:2px 6px;align-self:flex-end}
+.note{margin:0 12px 12px;background:#fffbe9;border-left:4px solid var(--amber);border-radius:6px;padding:10px 14px;font-size:14px}
+</style></head><body>
+<header><h1>Estado de cuenta</h1></header>
+<div class="note"><b>Propuesta P8 (A).</b> El registro elegido se ve entero, en solo lectura salvo los campos que la persona escribe (aquí el n.º de boleta), y abajo los botones que el módulo declara para él. Sin formulario «nuevo» si la persona no crea registros a mano.</div>
+<main>
+<section class="card">
+ <div class="grid">
+  <div><label>Acuerdo</label><div class="ro">Isapre Norte · Kinesiología</div></div>
+  <div><label>Período</label><div class="ro">Noviembre 2026</div></div>
+  <div><label>Monto</label><div class="ro">$ 100.000</div></div>
+  <div><label>Estado</label><div class="ro">Pendiente</div></div>
+  <div><label>N.º de boleta de honorarios</label><div class="in">1234</div><div class="help">Si el tercero emite boleta, se retiene el impuesto al saldar.</div></div>
+ </div>
+ <div class="acts"><span class="btn">Saldar</span></div>
+</section>
+<aside class="card">
+ <div class="row sel"><div><b>Isapre Norte</b><small>Noviembre 2026</small></div><span class="tag">$ 100.000</span></div>
+ <div class="row"><div><b>Dr. Pérez (convenio)</b><small>Noviembre 2026</small></div><span class="tag">$ 450.000</span></div>
+ <div class="row"><div><b>Isapre Norte</b><small>Octubre 2026 · Pagado</small></div><span class="tag">$ 100.000</span></div>
+</aside>
+</main></body></html>

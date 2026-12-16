@@ -26,6 +26,8 @@ Ninguna.
 | F1b | app | D2 en el anillo del MCP (`sse_publisher.go` `AddToRing`: misma regla que `accumulateIndex`) y D1, con tests que fallan primero | 🔴 app tiene trabajo sin commit de otro agente: `app_migrate.go`, `client_file_event.go`, `section-build.go` |
 | F2 | devskills | `console-logs`: D2 y D3 (la animación reescribe solo su línea; una línea idéntica se reutiliza donde esté) | 🔴 tras F1a |
 
+**Comprobación pendiente (venía de DOTENV_INTEGRITY, cerrada 2026-12-15):** con `DATABASE_URL` apuntando a un host que no responde (el servidor sale con código ≠ 0), las últimas líneas del registro nombran el puerto, el archivo a editar y qué salida leer, sin una línea `ERR_CONNECTION_REFUSED` después ni 30 s de espera. Su arreglo (defecto C) salió en `app` v0.6.80; falta verlo en vivo.
+
 ## Bloqueos
 - Ninguno.
 

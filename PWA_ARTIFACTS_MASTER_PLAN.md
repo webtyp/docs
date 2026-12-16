@@ -100,7 +100,7 @@ flowchart TD
 |---|---|---|---|
 | **HTTPS por defecto** | el valor cero de `httpd.Config` sirve TLS con la autoridad local | `webtyp/server` | servidor |
 | **`device`** | qué puede este navegador: `Profile`, `Tier`, `Bench`, `Requirement` | `webtyp/device` (nuevo) | navegador |
-| **`pwa`** | `New`: manifiesto, etiquetas `<head>` y script de registro; `App.ServiceWorker(shell)`: `sw.js` del shell ya con hash; `pwa/update`: señal "versión nueva" | `webtyp/pwa` | build + navegador (`pwa/update`) |
+| **`pwa`** | raíz: `Config`; `pwa/buildassets` (solo mientras `sitec` compila): `New` (manifiesto, etiquetas `<head>`, script de registro) y `App.ServiceWorker(shell)` (`sw.js` del shell ya con hash); `pwa/frontend`: señal "versión nueva" (`OnReady`, `Apply`, `UpdatePrompt`) | `webtyp/pwa` (v0.2.59) | build (`pwa/buildassets`) + navegador (`pwa/frontend`) |
 | **`sitec`** | nombres con hash de contenido; llama a `pwa` si el proyecto declara `PWA()` | `webtyp/sitec` | build |
 | **`artifacts`** | manifiesto de artefactos pesados, descarga reanudable, SHA-256, OPFS, borrado | `webtyp/artifacts` (nuevo) | navegador |
 

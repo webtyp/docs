@@ -1,4 +1,5 @@
 # Master plan — latencia del edge por debajo de 100 ms
+> **Status:** IN PROGRESS · 2026-12-15 · B1 y B3 hechas; B2 etapa 1 ya en el código de `iam` (`/api/health/db`, `config/routes.go:17`), sin medir; faltan B2 etapas 2–3 y la verificación en producción, que espera el token de Cloudflare de `iam` (SECURITY_MITIGATION).
 
 Orquestador multi-repo. Cada repo afectado tiene su propio `docs/PLAN.md`
 autocontenido; este archivo define el grafo de dependencias y, sobre todo, **qué
@@ -171,7 +172,7 @@ Workers Observability, sobre el Worker desplegado:
 - [x] B3 — `webtyp/cloudflare`: Sessions API de D1 (PR #2)
 - [~] infra — ~~activar `read_replication: auto` en `velty-iam-db`~~ **cancelado:
   medido, cero efecto para tráfico sudamericano**
-- [ ] B2 etapa 1 — `veltylabs/iam`: separar el health check
+- [x] B2 etapa 1 — `veltylabs/iam`: separar el health check (en código: `/api/health/db`; falta medir)
 - [ ] B2 etapa 2 — `veltylabs/iam`: adelgazar el edge
 - [ ] B2 etapa 3 — `veltylabs/iam`: adoptar la action (bloqueada por el Plan A)
 - [ ] verificación en producción

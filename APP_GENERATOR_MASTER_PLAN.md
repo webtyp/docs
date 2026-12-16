@@ -2,7 +2,7 @@
 > **Status:** IN PROGRESS · 2026-11-17 · D3 corregida y republicada: `server` v0.2.130 · `appkitc` v0.0.3 · `app` v0.8.26 · `mjosefa-cms` v0.0.128; faltan `devskills` y `docs` (cambios ajenos sin commit).
 
 Gatillo (2026-11-17): `webtyp dev` en `mjosefa-cms` falló con `undefined: layoutapp.Browser` y `config.App.Server undefined`. El binario `webtyp` llevaba `server` v0.2.127 y reescribió `web/browser/main.go` y `migrate/main.go` con la plantilla vieja, aunque la app ya usaba `appkit` v0.2.38 y `layout` v0.3.130. Se reinstaló el binario a mano; esto es la causa de raíz.
-Reglas: **api-design** (puerta 4), **api-harness** (regla 9 y «Publication»), **isomorphic-libraries**, **zero-debt**. Dominio vecino: [BUILD_DESTINATIONS](BUILD_DESTINATIONS_MASTER_PLAN.md) decide *qué* archivos genera (D21–D24); aquí se decide *quién* los genera y *con qué versión*.
+Reglas: **api-design** (puerta 4), **api-harness** (regla 9 y «Publication»), **isomorphic-libraries**, **zero-debt**. Dominio vecino: BUILD_DESTINATIONS (cerrada; skill **project-layout**) decide *qué* archivos genera (D21–D24); aquí se decide *quién* los genera y *con qué versión*.
 
 ## Preguntas abiertas
 
@@ -33,6 +33,6 @@ Ninguna.
 - 2026-11-17 · Aviso aparte: `webtyp dev` en `mjosefa-cms` loguea `queued_call` inexistente y 12 columnas `text_search` sobrantes con datos (RECORD_SEARCH).
 
 ## Relación con otras olas
-- [BUILD_DESTINATIONS](BUILD_DESTINATIONS_MASTER_PLAN.md): D21–D24 fijan qué archivos genera; este master no los cambia.
+- BUILD_DESTINATIONS (cerrada; skill **project-layout**): D21–D24 fijan qué archivos genera; este master no los cambia.
 - [ARCHITECTURE](ARCHITECTURE_MASTER_PLAN.md): D62–D74 (módulos sin `appkit`) dejaron las plantillas que hoy se mueven.
 - [EXECUTION_ORDER](EXECUTION_ORDER_MASTER_PLAN.md) (CLOSED): su paso 17c generó los `main` con la plantilla nueva que el binario viejo pisó.

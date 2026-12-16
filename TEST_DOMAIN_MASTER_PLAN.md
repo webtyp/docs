@@ -40,6 +40,7 @@ carpeta queda ordenada por dominio y número. «2 sesiones» = dos navegadores a
 | H-BOOKING-01 | appointment_booking · mesón | La recepción reserva una hora libre con un paciente nuevo creado en el mismo paso | 🟢 lista (`appointment_booking/stories`, 4 s; 2026-11-23) |
 | H-BOOKING-02 | appointment_booking · mesón | Una hora ya tomada no se ofrece (2 sesiones reservando la misma hora: una gana) | 🟢 lista (`appointment_booking/stories`, 5 s; 2026-11-23) |
 | H-BOOKING-03 | appointment_booking · estados | Confirmar, cancelar y «no asistió» cambian el estado que se ve en la lista | 🟢 lista (`appointment_booking/stories`, 5 s; 2026-11-24) |
+| H-BOOKING-04 | appointment_booking · mesón v3 | Recepción filtra en el panel único (3 filtros cooperativos), escribe nota interna (fuera del comprobante) y vuelve a reservar desde el historial del paciente («Reservar de nuevo →») | 🟡 construida en local (`appointment_booking/stories`, RECEPCION_VISITAS D1–D10) |
 | H-RECORDS-01 | view (cualquier módulo) · en vivo | Lo que una sesión edita se ve en la otra sin recargar (2 sesiones) | 🟢 lista (`service_catalog/stories`, 3 s; 2026-11-24) |
 | H-ENCOUNTER-01 | clinical_encounter · agenda del día | El doctor ve solo sus reservas de hoy con edad, RUT, hora y estado; la pendiente se ve y no se elige | 🟢 lista (`clinical_encounter/stories`, 6 s; 2026-11-23) |
 | H-ENCOUNTER-02 | clinical_encounter · agenda del día | La agenda abre sola al entrar; al elegir una confirmada se listan las fichas de ese paciente, por fecha | 🟢 lista (`clinical_encounter/stories`, 7 s; 2026-11-23) |
