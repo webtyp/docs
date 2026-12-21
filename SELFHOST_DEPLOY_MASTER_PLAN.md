@@ -76,7 +76,7 @@ importar `goflare`).
 | S4 | `selfupdate` | Cerradas S4a, S4b, S4b-2, S4c-1, S4c-2a (v0.0.7), S4e+S4f (v0.0.8), S4c-2b (v0.0.9); sigue S4d (módulo de la app) | S4a–S4f cerradas (v0.0.9); sigue S4d |
 | S5 | — | Absorbida por S2 (`gorelease` empaqueta) | cerrada sin código |
 | S7 | `mjosefa-cms` | `config/deploy.go`, `selfupdate` en `modules/`; al aceptar borrar `DESPLIEGUE_WINDOWS.md` §5 y B2 de `MASTER.md` | espera S2–S4 |
-| S8 | `pwa` / `devskills` | Cliente ante reinicio del servidor (D16: «actualizando…» y reintento); skill de despliegue en servidor propio y excepción D9 en **secrets** | con S4 |
+| S8 | `sse`/`view`/`appkit`/`layout`/`rpc` (D23 del master de ejecución), `pwa` no cambia | Cliente ante reinicio del servidor («Reconnecting to the server…» y reintento de lecturas); skill de despliegue en servidor propio y excepción D9 en **secrets** | con S4 |
 | S9 | `update` | Manifiesto firmado | cerrada v0.0.5 |
 | S11 | `env` | D22: `<CLAVE>_FILE` | cerrada |
 | S12 | `update` | D26: `ComposeDigest`, `Digest`, `CheckCompose` | cerrada v0.0.6 |
