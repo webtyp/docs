@@ -1,7 +1,7 @@
 # Mapa de ocupación (`room_layout`): la configuración única del recinto — master plan
 > **Status:** IN PROGRESS · 2026-12-01 · R12 y R12b listas en local (D33 + D34 verificadas en vivo y con `gotest`; `webtyp-app` skill actualizado con `browser_get_selected_element`). R13 espera revisión del dueño y publicación en cascada.
 
-Para retomar: skills **app-modules**, **module-layout**, **ui-consistency**, **testing**; diseño vigente en `veltylabs/modules/room_layout/docs/ARCHITECTURE.md` y `README.md` (sin referencias ni capturas antiguas: la base es la app actual). Verificar con `gotest` en `veltylabs/modules/room_layout` y `go test -tags stories -run TestStories ./tests/` en `veltylabs/mjosefa-cms` (o vía MCP de `webtyp`).
+Para retomar: skills **app-modules**, **module-layout**, **ui-consistency**, **testing**; diseño vigente en `cerover/modules/room_layout/docs/ARCHITECTURE.md` y `README.md` (sin referencias ni capturas antiguas: la base es la app actual). Verificar con `gotest` en `cerover/modules/room_layout` y `go test -tags stories -run TestStories ./tests/` en `cerover/mjosefa-cms` (o vía MCP de `webtyp`).
 
 ## Preguntas abiertas
 

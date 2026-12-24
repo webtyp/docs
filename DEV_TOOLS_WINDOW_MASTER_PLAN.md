@@ -10,7 +10,7 @@
 - La TUI ya abre el navegador (`app/browser_open.go:24`, `OpenBrowser(port, https)`) y sus secciones pueden declarar atajos (`ShortcutProvider`, `app/headless_tui.go:150-186`).
 - El daemon compila el JS con goesm a través de `sitec`, de a un `main` por carpeta (`web/browser/main.go` → `script.js`).
 
-**Para retomar:** leer los skills **master-plan**, **webtyp-app**, **project-layout** y **api-design**. Se prueba en `veltylabs/mjosefa-cms`.
+**Para retomar:** leer los skills **master-plan**, **webtyp-app**, **project-layout** y **api-design**. Se prueba en `cerover/mjosefa-cms`.
 
 ## Preguntas abiertas
 

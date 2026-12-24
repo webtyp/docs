@@ -1,104 +1,70 @@
 # Despliegue continuo en servidor propio — master plan
-> **Status:** IN PROGRESS · 2026-10-31 · sin preguntas; S2 (`gorelease` v0.1.10) y S4c-2b (`selfupdate` v0.0.9) cerradas; siguen S4d (`selfupdate` módulo de la app) y S8 (`pwa`)
+> **Status:** IN PROGRESS · 2026-12-24 · C8, C13, C14 en vivo; C20 (D40) en vivo. Siguiente: C21 (D41). Luego S4, C15, C16, C19, C10, C12, C18, C4; S5/S7 esperan P5 de SERVER_PROVISIONING; S6 espera al dueño
 
-**Disparador:** `mjosefa-cms` corre en un servidor propio dentro de la red del consultorio y depende de ~11 módulos
-`veltylabs/*` y ~40 librerías `webtyp/*`. Cuando el dev publica una versión de la app, tiene que llegar sola al servidor
-sin cortar una atención. DEPLOY_WIZARD (cerrada; diseño en `deploy/docs/DEPLOY_WIZARD_DESIGN.md`) no lo cubre: su único `Target` es
-`goflare.Worker` (nube) y D16 borró el puller/SSH/webhook por falta de consumidor, dejando previsto un `deploy.Target` de
-servidor propio.
+**Aceptación (dueño, 2026-12-23): en `mjosefa-cms` hago un cambio, corro `gopush`, y el cambio se ve en producción. Nada más.**
 
-**Enfoque (fijado por el usuario; cambiado el 2026-10-30):** el dev **construye, prueba, firma y publica desde su
-equipo** con `gorelease`, cuando una pieza está lista (P32 de MVP_DEPLOYMENT_ROADMAP); el **servidor pregunta** (sale él a
-GitHub, sin puertos de entrada). Producción corre en Docker Compose, con el `compose.yaml` generado por `Provision` (D37
-y D39 del roadmap). Cuándo aplicar una versión lo decide un módulo de la app, con pantalla y sin TUI. Los clientes son
-PWA: con service worker la app abre aunque el servidor esté caído (OF-10 de OFFLINE_FIRST) y `pwa/ui.UpdatePrompt`
-nunca recarga a mitad de una atención (D-PWA-8).
+**Objetivo:** un cambio publicado con `gopush` llega solo al servidor, y `webtyp/app` (pestaña DEPLOY y MCP) hace o guía todo lo demás. Ningún código ni token se pega a mano después de la instalación. Cada paso manual que quede es un defecto.
 
-**Lo que se reutiliza:** `deploy.Plan` + `Check/Provision/Release` (el "dice qué falta"), `gorelease` (compila, saca
-checksums y sube un Release desde el equipo del dev), `webtyp.com/update` (descarga, checksum, `Swap`, `Rollback`; hoy lo
-usa `core/update.go:77`), `ddl.Sync` (agrega columnas y solo borra las vacías), `webtyp/pwa` y el RBAC de la app.
+**Para retomar:** este archivo es el único plan del despliegue (no está en `EXECUTION_ORDER`); un ejecutor toma una fase `⬜`, pone su marca `[Agente · fecha hora]` en `Estado` y la ejecuta. Reparto y orden: ver `## Fases`. Skills **bug-fix-flow** (cada defecto: test que falla → cerrar el hueco → barrer), **testing**, **secrets**, **local-agents** (ejecutores), **codejob** (`gopush`). App de prueba: la app privada del primer despliegue (su master: `cerover/mjosefa-cms/docs/DEMO_EN_LINEA_MASTER_PLAN.md`, sección «Defectos del framework», con el detalle y los rodeos activos en su servidor).
 
-**Lo que falta (verificado):** (1) un `Target` de servidor propio — `Job` es solo `uses: accion@v1`
-(`deploy/interfaces.go:15`); (2) `gorelease` solo compila `cmd/` (`gorelease/docs/GORELEASE.md`): no conoce
-`web/server` + `web/public` (TinyGo), ni imagen, ni firma; (3) el módulo de actualización y quien relanza (P35 del
-roadmap); (4) los módulos solo crean tablas, así que un campo nuevo no llega a producción (P5); (5) `config/deploy.go`
-en `mjosefa-cms`.
+**Lo que ya existe y funciona** (decisiones D1–D30, implementadas; contrato en `selfupdate/docs/ARCHITECTURE.md`): `gorelease <tag>` construye la imagen, firma el manifiesto y crea el Release; `selfupdate install` baja el Release, verifica la firma, escribe `/opt/<app>/` y levanta `db`, `migrate`, `app`, `cloudflared` y el supervisor; la pestaña DEPLOY de `webtyp/app` ya cablea `Check/Provision/Release` (`app/deploy_tools.go`). Verificado en vivo el 2026-12-23: con los rodeos, la app sirve CMS, sitio, `/health` y certificado por el túnel.
+
+**Servidor de pruebas (dueño, 2026-12-23):** toda prueba de despliegue usa el servidor que ya está instalado para la app privada (mismo servidor y mismo dominio; acceso, rodeos activos y estado en el master de la app) hasta que el flujo funcione solo. No se monta otro servidor ni otro dominio; C8 reinstala limpio sobre ese mismo servidor.
+
+**Ya corregido:** G3 — `sitec` v0.2.161 incluye el diccionario en `ModeRelease` (antes todo salía en inglés en producción); `gorelease` v0.1.111 lo usa.
 
 ## Preguntas abiertas
 
-Ninguna.
+- **P20 (S6):** ¿aplico en la org rulesets que protejan los tags `v*` y bloqueen cambios en `.github/workflows/**`, con excepción solo para administradores? Recomendado: sí; con D40 y D41 quien firme como el repo llega solo a todos los servidores.
+- **P19 → se decide como P5 en [SERVER_PROVISIONING](SERVER_PROVISIONING_MASTER_PLAN.md)** (usuarios `admin` y `deploy` con papeles distintos; afecta cómo se arma cada máquina).
 
 ## Decisiones por implementar
 
 | # | Decisión | Dónde se implementa |
 |---|---|---|
-| D2 (cambiada por P32 del roadmap) | **El servidor pregunta, el dev construye.** Nada entra a la LAN; `gorelease` publica desde el equipo del dev **el mismo árbol que en desarrollo** (`web/server/server` + `web/public/`, D18 de BUILD_DESTINATIONS) como imagen o Release imagen (D44 del roadmap), con checksums y firma; se niega con cambios sin commit | S2 |
-| D3 (cambiada por P32 del roadmap) | **Módulo → app, a mano:** el dev sube las dependencias (`gopush` ya hace los commits `deps: update …`), corre `gotest` y publica con `gorelease` cuando una pieza está lista. Sin GitHub Actions, sin horario y sin bot, por eso P6 ya no aplica | S2 |
-| D4 | **La actualización es un módulo integrado** (`webtyp/selfupdate`, sin TUI): pantalla "Actualizaciones" para el administrador, recurso RBAC propio y contador en el menú cuando hay una pendiente | S4, S7 |
-| D5 | **Política de reinicio:** con una actualización pendiente y clientes conectados, **solo el administrador** la aplica (botón). Con **cero clientes** se aplica **sola**: caso típico, el servidor se reinició por un corte de luz y arrancó con una versión pendiente; mientras se instala, los clientes PWA esperan y reintentan | S4 |
-| D6 (P1) | **Revisión asíncrona y nunca bloqueante**: al arrancar y **cuando se desconecta el último cliente**, más el botón «Buscar ahora» del administrador. Un fallo de red es una línea de log, nunca un error para el usuario (como `core/update.go:23`) | S4 |
-| D7 (P35 del roadmap) | **Imagen por versión + supervisor:** `gorelease` publica la imagen y un manifiesto firmado (S9); el supervisor `selfupdate` (contenedor propio, único con acceso a Docker) verifica el manifiesto, baja `imagen@digest`, recrea el servicio `app` y vuelve a la imagen anterior si `/health` falla (D8). `webtyp.com/update` aporta formato, firma y verificación; `Swap`/`Rollback` de archivos no se usan aquí | S4 |
-| D8 | **Vigilancia tras reiniciar:** si `/health` no responde en N segundos, se vuelve a la versión anterior y se marca la nueva como mala (no se reintenta sola) | S4 |
-| D9 | **Secretos de producción solo en el servidor** (`DATABASE_URL`, token del túnel, token de lectura de GitHub): sin API ni conexión entrante, D1/D29 de DEPLOY_WIZARD se cumplen tal cual. La app informa lo que falta al arrancar (mismo texto de `Missing`) | S4, S7 |
-| D10 (cambiada por P3) | **Una plataforma:** el servidor es Debian 13 amd64 en Docker; se publica solo `linux/amd64` | S2 |
-| D11 (P2) | **Cliente conectado** = sesión con latido reciente (30 s, en línea < 90 s, como CR-6 de `chat_room`) o stream SSE abierto, contado por una función que la app inyecta (`ActiveClients() int`); una PWA abierta sin servidor no cuenta | S4 |
-| D12 (P3) | **Servidor: Debian 13** en el HPE MicroServer Gen10 Plus, con Docker Compose; antes, el MVP en el PC del dev (D14 y D37 del roadmap) | S7 |
-| D13 (P4) | **Firma con `webtyp/crypto/asym`** (ECDSA P-256, ya existe): la privada vive en el `webtyp/keyring` de quien publica; la pública la guarda el servidor en `update.pub` al instalar (D19); lo firmado es el manifiesto con el digest de la imagen, nunca un tag (como cosign). El repo es privado: el supervisor usa un token de solo lectura | S2, S3, S4, S9 |
-| D14 (P5) | STATUS (APP_COMPOSITION D24, 2026-11-02): quien corre los pasos es el binario `migrate/` de la app, generado, antes de levantar la versión nueva. **Nadie escribe migraciones**: cada módulo migra con `ddl.Sync` (crea la tabla si falta, agrega columnas, borra solo columnas vacías); al arrancar una versión nueva el supervisor hace `pg_dump` y la app corre sus pasos; si algo falla, vuelve la imagen anterior con la base intacta. Renombrar una columna es el único caso a mano. Al final `ddl` deja de exportar `CreateTable`, para que nadie vuelva a crear tablas que nunca cambian | S4, S10 |
-| D15 (P7) | **Sin rama `release`**: lo que está en producción es lo que tiene un Release en GitHub; los tags de `main` son solo versiones. Se borran S1, S6 y el antiguo D1 | — |
-| D16 (P8) | **S8 mínima**: ante un reinicio del servidor la PWA muestra «actualizando…» y reintenta la petición; la cola sin conexión queda en OFFLINE_FIRST | S8 |
-| D17 (P9) | **Primera instalación con un comando**: `gorelease` genera el `compose.yaml` desde `config/deploy.go` y lo sube en el Release; en el servidor `selfupdate install <owner/repo>` lo baja, genera las claves de Postgres en archivos que solo lee root, pide una vez `TUNNEL_TOKEN` y el token de lectura de GitHub (sin mostrarlos) y levanta el compose. Cada versión trae su compose | S2, S4 |
-| D18 (P10) | **La app avisa al supervisor por HTTP** en la red interna del compose (sin puerto en el equipo), con un token generado al instalar: `POST /apply`; la pantalla muestra la respuesta o el error | S4 |
-| D19 | **Quien verifica es el supervisor, no la app** (consecuencia de D44 del roadmap: la app ya no descarga nada): la clave pública vive en `/opt/<app>/update.pub`, escrita al instalar (no es secreta); se borra la idea de `config/update_key.go` | S4 |
-| D20 | **El supervisor cambia de imagen con `docker compose`**: escribe `APP_IMAGE=<imagen>@<digest>` en `.env` (el compose usa `image: ${APP_IMAGE}`) y recrea solo el servicio `app`; volver atrás es escribir la anterior. Contrato del servidor (`/opt/<app>/`: compose, `.env`, `update.pub`, `secrets/`, `state.json`, `backups/`; servicios `db`, `app`, `cloudflared`, `selfupdate`) en [selfupdate/docs/ARCHITECTURE.md](https://github.com/webtyp/selfupdate/blob/main/docs/ARCHITECTURE.md) y sus nombres en `selfupdate/layout.go`, que importan `deploy` y `gorelease` | S2, S3, S4 |
-| D21 | **Antes de cambiar, copia de la base** en `backups/` (las últimas 7); la app migra sus tablas al arrancar con `Sync` (D14), así volver a la imagen anterior deja la base usable | S4 |
-| D22 (P11) | **Claves como archivos**: el compose entrega cada secreto en `/run/secrets/<nombre>` y la app lo lee con la convención `<CLAVE>_FILE` de `webtyp/env` (`DATABASE_URL_FILE`); ninguna clave en `.env` ni en `docker inspect` | `env`, S3 |
-| D23 (P12) | **El supervisor migra antes de cambiar**: tras bajar la imagen corre su programa de migración con el usuario dueño (`docker compose run --rm app migrate`); si falla, no cambia nada; la app corre con el usuario que solo lee y escribe filas (D19). La imagen trae los dos programas. Flujo: copia → bajar → **migrar** → cambiar → salud | S4, S2, S3 |
-| D24 (P13) | **Imagen pública del supervisor por Action** en `webtyp/selfupdate` en cada tag (`ghcr.io/webtyp/selfupdate:<versión>`); la instalación es un solo `docker run … ghcr.io/webtyp/selfupdate:<versión> install <owner/repo>`: el servidor solo necesita Docker | S4 |
-| D25 | **Contrato del compose** en [selfupdate/docs/ARCHITECTURE.md](https://github.com/webtyp/selfupdate/blob/main/docs/ARCHITECTURE.md#the-compose-file--contract): servicios `db`, `migrate` (perfil, solo lo corre el supervisor), `app`, `cloudflared`, `selfupdate`; claves como archivos `_FILE`; volumen `certs` (el certificado de Let's Encrypt sobrevive a cada actualización: sin él cada cambio pediría uno nuevo y Let's Encrypt limita los repetidos); la puerta de la clínica en `${LAN_ADDRESS}:443`, la de internet sin publicar | S3, S4, S2 |
-| D26 | **El manifiesto firma también la huella del `compose.yaml`** (`ComposeDigest`): un compose adulterado en el Release (por ejemplo, uno que monte el disco del servidor) se rechaza igual que una imagen adulterada | `update`, S4, S2 |
-| D27 | **Imagen de la app**: `/app/server` (arranque), `/app/migrate`, `/app/web/public`, carpeta de trabajo `/app`, usuario sin privilegios, `linux/amd64` | S2 |
-| D28 | **El usuario de la app** (solo filas) lo crea Postgres en su primer arranque con `secrets/initdb.sql`, que genera `install` junto con las claves | S4 |
-| D29 (P14) | **El `compose.yaml` lo genera `selfupdate`**, junto al contrato (D25): `selfupdate.ComposeFile(selfupdate.App{Name, Domain, Repo})` (`Compose` ya es el motor de docker); `gorelease` lee `Name` y `Domain` de `config/deploy.go` y lo llama. `deploy` no cambia: la app declara `Target: selfupdate.Server` y `CI: gorelease.Local`, dos constantes de identidad (corrige D39 del roadmap) | S4, S2 |
-| D30 (P15) | **Copia diaria de la base** por el supervisor en `backups/` (la misma copia de D21, las últimas 7); en el servidor esa carpeta es el disco de respaldos (D14); la copia fuera del equipo se decide en M10 | S4 |
+| D41 (P18 = sí, dueño 2026-12-24) | **Los Release de la app se firman en GitHub Actions (keyless, como los binarios), no en la laptop.** `gopush` solo empuja el tag; el workflow construye la imagen, la sube a GHCR y firma el manifiesto; el supervisor verifica la identidad «repo + workflow + tag» (`update.ReleaseOf`) en vez de `update.pub`. La clave local y `gorelease.Local` desaparecen; un solo camino para binarios y apps. Cierra S2 y C10 (build limpio, nunca el `main.go` viejo del disco) | C21 |
+
+D31–D39 publicadas y probadas en vivo (contrato en `selfupdate/docs/ARCHITECTURE.md` y `README.md`, `gorelease/README.md`, `devflow/docs/GOPUSH.md`, `git/README.md`).
 
 ## Fases
 
-Ecosistema (Step 0): no existe `selfupdate`; `gorelease` existe (Release desde el equipo, solo `cmd/`) → **se extiende**;
-**nuevo `webtyp/selfupdate`** encima de `webtyp/update` y `webtyp/pwa`; **nuevo `Target` `selfhost`** en `deploy` (sin
-importar `goflare`).
+Publicadas en esta ola: C1 `selfupdate v0.0.70` · C5 `server v0.2.174`, `appkitc v0.0.170` · C2 `keyring v0.2.16`, `gorelease v0.1.112` · C3 `git v0.0.13` · C6 `auth v0.0.253` · C7a `apptest v0.0.31` · C7b + C9 `devflow v0.4.273` · C11 (D38) `git v0.0.14`, `gorelease v0.1.113`, `devflow v0.4.274` (`gopush` instalado publica al servidor y consigue solo el permiso de GitHub) · C14 `selfupdate v0.0.71`, `appkitc v0.0.172`. Cerradas antes: S0, S2 (`gorelease` imagen + Release), S3, S4a–S4f (`selfupdate`), S5, S9/S12 (`update`), S10 (`ddl`), S11 (`env`), S13 (`server`). Pendientes de antes: **S4d** (módulo de actualizaciones de la app) y **S8** (cliente ante reinicio del servidor), sin cambios.
+
+Dos agentes, mitades sin repos ni archivos en común. **Mitad A — Opus** (planificador/revisor y ejecutor; el único que escribe en este archivo): C2, C3, C4, C7b, C9 y C8. **Mitad B — NEON** (ejecutor; trabaja solo con [EXEC_NEON.md](EXEC_NEON.md), lee este archivo pero **no lo escribe**): C1, C5, C6, C7a. Opus revisa cada `✅` de NEON en su EXEC y le escribe `Revisado: publicar`.
 
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| S0 | docs | Contestar P5, P7–P10; consolidar | cerrada 2026-10-30 |
-| S2 | `gorelease` | S2a `gorelease image`: imagen de la app (D27) en ghcr.io por su huella, se niega con árbol sucio, tag que no es HEAD o pruebas rojas; S2b manifiesto firmado (imagen + compose de `selfupdate.ComposeFile`) y Release en el mismo repo privado | cerrada v0.1.10 |
-| S3 | — | Absorbida por S4 (D29): `deploy` no cambia | cerrada sin código |
-| S4 | `selfupdate` | Cerradas S4a, S4b, S4b-2, S4c-1, S4c-2a (v0.0.7), S4e+S4f (v0.0.8), S4c-2b (v0.0.9); sigue S4d (módulo de la app) | S4a–S4f cerradas (v0.0.9); sigue S4d |
-| S5 | — | Absorbida por S2 (`gorelease` empaqueta) | cerrada sin código |
-| S7 | `mjosefa-cms` | `config/deploy.go`, `selfupdate` en `modules/`; al aceptar borrar `DESPLIEGUE_WINDOWS.md` §5 y B2 de `MASTER.md` | espera S2–S4 |
-| S8 | `sse`/`view`/`appkit`/`layout`/`rpc` (D23 del master de ejecución), `pwa` no cambia | Cliente ante reinicio del servidor («Reconnecting to the server…» y reintento de lecturas); skill de despliegue en servidor propio y excepción D9 en **secrets** | con S4 |
-| S9 | `update` | Manifiesto firmado | cerrada v0.0.5 |
-| S11 | `env` | D22: `<CLAVE>_FILE` | cerrada |
-| S12 | `update` | D26: `ComposeDigest`, `Digest`, `CheckCompose` | cerrada v0.0.6 |
-| S13 | `server` | `FromEnv` acepta `CLOUDFLARE_DNS_API_TOKEN_FILE` | cerrada v0.2.105 |
-| S10 | `ddl`, docs | D14: `CreateTable` ya no es pública (`ddl` v0.0.37); barrido de docs completado | cerrada |
+| C4 | `app` | DEPLOY usa `devflow/deployment` (D31, GitHub real) | [Opus · 2026-12-23 19:30] 🟢 local; `replace` devflow, gorelease, keyring, git en `app/go.mod`; se publica con el resto del árbol de `app` (otras olas sin publicar ahí) |
+| C10 | `gorelease` (o puerta de `gotest`) | El `web/server/main.go` generado (ignorado por git) solo se regenera cuando alguien corre `webtyp` con un `appkitc` nuevo; `gorelease` construye la imagen con el que haya en disco, aunque sea viejo (así salió S7/S8). Cerrar: el build de la imagen (o `gotest`) falla si el generado no coincide con lo que produce el `appkitc` vigente (skill **bug-fix-flow**) | ⬜ Opus, tras C8 |
+| C13 | `selfupdate`, `devflow/deployment`, `env`, `git`, `gorelease` | D39 | [Opus · 2026-12-24 01:20] ✅ en vivo: el dueño corrió `install` v0.0.72 con `sudo` una vez y quedó la regla; desde la laptop, `ssh … sudo -n /usr/local/bin/selfupdate install <owner/repo>` instala sin clave y cada línea se ve; todo lo demás (`selfupdate` sin argumentos, `true`) sigue pidiendo clave. `SERVER_SSH` en el `.env` de la app. Publicado: `selfupdate v0.0.72`, `env v0.1.13`, `git v0.0.15`, `gorelease v0.1.117`, `devflow v0.4.280` |
+| C12 | `selfupdate/updates` | En desarrollo (sin supervisor) la tarea `software_update.check` falla cada 5 min y llena el log: «the update service does not answer (times in a row: N)». Sin `SUPERVISOR_URL` alcanzable en dev no debe correr ni avisar | ⬜ tras C8 |
+| U4 | `pwa` | `buildassets/sw.go:42`: `sw.register("/sw.js")` con texto plano viola `require-trusted-types-for` (debe pasar un `TrustedScriptURL` por una política, como `dom` y `webmcp`) | ⬜ tras C8, fuera del camino crítico |
+| C14 | `selfupdate`, `appkitc` | «Actualizaciones» en producción: «Aplicar» → 500 `relation "software_update_apply" does not exist`, botones sin estilo, textos en inglés. Causas: (a) `updates` sin paquete `migrate`; (b) `appkitc` resolvía el `migrate` de un módulo con `build.Default` (go.mod de la carpeta del proceso, no de la app) y omitía en silencio los que solo están en la caché; (c) `h.Button` crudo en vez de `actionbutton`; (d) traducciones en `updates/lang.json` (subpaquete: el diccionario solo lee la raíz del módulo) | [Opus · 2026-12-23 23:59] ✅ publicado: `updates/migrate` + test en SQLite (la base en memoria escondía la tabla faltante), `ctx.Dir = rootDir` + test, `actionbutton`, traducciones fusionadas en `selfupdate/lang.json`. App regenerada (paso `updates` en `migrations.go`), publicada en `v0.0.147` |
+| C15 | `appkit`/`migrate` (o `appkitc`) | Hueco que dejó pasar C14(a): un módulo en `App.Modules` con entidades guardadas y sin migración compila, pasa `gotest` (base en memoria) y solo falla en producción. Cerrar: `migrate.App` (o `backend.Build`) verifica, tras migrar, que cada entidad con clave primaria de `App.Modules` tiene su tabla, y falla nombrando módulo y tabla | ⬜ Opus, tras C8 |
+| C16 | `langc` | Hueco de C14(d): un `lang.json` fuera de la raíz del módulo se ignora sin aviso. Cerrar: `langc sync` falla si encuentra uno, y mueve sus claves a la raíz | ⬜ tras C8 |
+| C17 | `server`/`sse` (lo atiende el agente de `DEMO_ERRORES_CONSOLA`) | «Reconectando…» permanente en producción: cloudflared registra `stream canceled by remote` en `/notices` y `/api/dbsync/events` cada ~2,5 min | otro agente (commit «SSE heartbeat for Cloudflare 524» en la app); Opus no lo toca |
+| C18 | `clinical_encounter` / `dbsync` (a investigar) | Historia intermitente `H-ENCOUNTER-03` de la app privada: con todas las historias en paralelo, guardar una ficha nueva muestra «Could not save: loopback: 404 record not found» y el diagnóstico no aparece; sola pasa (2/2). 3 de 3 `gopush` fallan en una historia de fichas distinta (`-03`, `-08`, `-02`; en `-02` la agenda de hoy sale «0 / 0»). Descartado: zona horaria (todo usa la zona de la app; solas pasan después de 00:00 UTC; reloj del servidor sincronizado, UTC). Descartado también el límite de 4 pedidos (cada historia levanta su propio servidor). Queda: saturación con ~70 apps + navegadores en paralelo (pasos > 30 s) y, aparte, `clinical_encounter/ui/browser.go:101` descarta en silencio el error de la agenda (se ve «0 / 0» en vez del error: defecto zero-debt por sí solo). Test que lo reproduzca bajo carga → causa → hueco (zero-debt: no se reintenta y se olvida) | ⬜ tras C8 |
+| C20 | `update`, `selfupdate` | D40 + S1 + S3 | [Opus · 2026-12-24 02:00] ✅ publicado: `update v0.0.19` (`InstallRelease`, movido de `app/update.go`), `selfupdate v0.0.73` (`UpdateSelf` antes de `install`, nunca baja de versión, `RootOnlyWritable`, `RootCommands`). En vivo 2026-12-24: el dueño instaló v0.0.73 (última vez a mano); `ssh … sudo -n … install` pasa S1 y reescribe la regla; el reemplazo automático se verá con el próximo Release de `selfupdate`. Deuda: `app/update.go` debe usar `update.InstallRelease` y borrar `applyRelease` (sale con C4) |
+| S1 | `selfupdate` | La regla NOPASSWD vale tanto como la protección del binario: si el usuario de despliegue pudiera escribir `/usr/local/bin/selfupdate` (o su carpeta), la regla sería root. Hoy no se verifica. Cerrar en C20: `install` rechaza escribir la regla si el binario o su carpeta no son de root o son escribibles por otros | ✅ en C20 (`selfupdate v0.0.73`) |
+| S2 | `gorelease`, `selfupdate` | La clave que firma los Release de la app vive en la laptop (keyring): quien robe la laptop firma una versión que el supervisor (con `docker.sock`, root de hecho) instala. Mitigación: D41 | ⬜ en C21 |
+| S3 | `selfupdate` | Con la autoactualización, un atacante que sirva un Release viejo (firmado pero vulnerable) haría bajar de versión. Cerrar en C20: nunca instalar una versión menor que la actual | ✅ en C20 (`selfupdate v0.0.73`) |
+| S4 | `selfupdate` (supervisor) | El contenedor `app` tiene `SUPERVISOR_TOKEN`, y el supervisor acepta con él `/restore`: una falla explotable en la app podría restaurar un respaldo viejo (pérdida de datos). Mitigación: la app solo puede `status`/`check`/`apply`; `restore` pasa a operación tipada de root (`selfupdate restore <app> <archivo>` en la regla, por SSH desde DEPLOY) | ⬜ tras C20 |
+| S7 | servidor | Tailscale SSH en modo *check* (hoja 01 de la infraestructura) pide confirmar en el navegador cada ~12 h: pasado ese plazo, la instalación por SSH de `gopush`/DEPLOY falla sin que nadie lo note. Mitigación: P5 de SERVER_PROVISIONING (`deploy` en modo *accept*, limitado a operaciones tipadas) | ⬜ espera P5 |
+| S5 | servidor | El usuario de despliegue sigue en el grupo `sudo` (con clave): un keylogger en la laptop da root completo. Mitigación: P19 | ⬜ espera P19 |
+| S6 | GitHub (org) | Quien pueda editar `.github/workflows` o empujar tags en `webtyp/selfupdate` firma como él → root en todos los servidores (con D40, automático). Revisado 2026-12-24: releases inmutables **sí**; rulesets **ninguno** (cualquiera con escritura crea tags `v*` y edita workflows). Mitigación sin romper `gopush` (empuja directo a `main` como el dueño): ruleset de tags `v*` y ruleset de push que bloquea cambios en `.github/workflows/**`, ambos con bypass solo para administradores de la org; aplicarlo a todos los repos con binarios | ⬜ decisión del dueño (cambia permisos de la org) |
+| C21 | `gorelease`, `selfupdate`, `devflow`, app privada | D41: workflow de Release de la app (desde `gorelease.BinaryRelease` con `Image` o uno hermano para apps privadas: `PrivateModules`), verificación keyless del manifiesto en el supervisor, `gopush` deja de construir localmente; borrar `gorelease.Local`, la clave de firma y `update.pub` (migración: el servidor acepta ambas firmas una versión, luego solo keyless) | ⬜ Opus, siguiente |
+| C19 | `selfupdate` | (a) README «Step 1» dice `go install` en el servidor (no tiene Go): debe ser el binario firmado del Release (`checksums.txt`). (b) → D40/C20 | ⬜ tras C13 en vivo |
+| C8 | app privada | Aceptación | [Opus · 2026-12-24 00:25] ✅ el cambio de prueba se ve en producción (`v0.0.145`, instalada por el dueño con `sudo selfupdate install`). `v0.0.147` (C14) publicada: la aplica el supervisor sin sesiones abiertas o «Aplicar» |
 
-**Aceptación:** (1) el dev publica con `gorelease` → el servidor lo detecta; con clientes conectados queda pendiente y el
-administrador lo aplica; (2) apagar y encender el servidor con una versión pendiente → se instala sola antes de recibir
-clientes y estos esperan sin perder datos; (3) migración fallida o `/health` rojo → queda la versión anterior; (4) una
-versión sin firma válida se rechaza.
-
-**Aceptación pendiente del asistente de despliegue a Cloudflare (venía de DEPLOY_WIZARD, cerrada 2026-12-15), la hace el dueño:** dos máquinas y dos personas, cada una solo con `gh auth login` y su token de arranque de Cloudflare en su keyring. (1) `deploy_status` sobre `misitio` lista lo que falta, sin valores; (2) `deploy_guide` guía y cada valor se escribe solo en el asistente de la TUI; (3) `deploy_provision` + `deploy_release` dejan el Worker respondiendo; (4) la segunda persona repite sin recibir nada de la primera; (5) ningún secreto en `.env`, repo ni chat. Requiere que `misitio` pase `sides`. Si falla: anotar paso y mensaje aquí y abrir un plan en `app`.
+### C4 · `app` (DEPLOY) — Opus
+- `deploy_tools.go:83`: `gorelease.NewCI` recibe el keyring de D31 (hoy `personal`, distinto del CLI → «Signing key ❌», y «Provision» crearía una clave nueva que el servidor rechaza) y un `GitHub` real (hoy nil). Test: con la clave en el keyring viejo, `Check` no la marca faltante.
 
 ## Bloqueos
 
-- Ninguno fuera de las preguntas abiertas.
+- Ninguno.
 
 ## Relación con otras olas
 
-- Extiende DEPLOY_WIZARD (cerrado): añade un `Target`; no cambia el resto de su contrato.
-- MVP_DEPLOYMENT_ROADMAP (`mjosefa-cms`): su consumidor; su D11 exige SELFHOST completo antes de salir en línea, y su P35 decide imagen o binario.
-- BUILD_DESTINATIONS define el árbol que empaqueta S2 (`web/server/server` + `web/public/browser.wasm`, D18) y que las rutas relativas se resuelven contra el directorio de trabajo (D20).
-- OFFLINE_FIRST (mjosefa-cms): la cola sin conexión (`outbox`) es suya; S8 depende de P8.
-- SECURITY_BY_DEFAULT: el módulo exige permiso explícito, no expone datos en `/health` y verifica firma antes de ejecutar.
-- MONEY_FLOWS D14 (2026-10-22): el servidor de `mjosefa-cms` recibe avisos de pago desde internet por **Cloudflare Tunnel** (solo rutas públicas) + respaldo 4G; un solo servicio local.
+- Consumidor y aceptación en vivo: master de la app privada (`DEMO_EN_LINEA_MASTER_PLAN.md`); sus rodeos se borran en C8.
+- Aprovisionar la máquina (sistema, Tailscale, firewall, Cloudflare): [SERVER_PROVISIONING](SERVER_PROVISIONING_MASTER_PLAN.md).
+- Extiende DEPLOY_WIZARD (cerrado). OFFLINE_FIRST: S8 depende de su cola. SECURITY_BY_DEFAULT: firma antes de ejecutar, nada en `/health`.

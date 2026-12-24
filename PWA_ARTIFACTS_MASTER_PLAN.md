@@ -12,7 +12,7 @@ defecto de `webtyp/server/httpd`: sin configuración sirve HTTPS (D-PWA-13).
 
 Una aplicación webtyp es una página que descarga Go compilado a WebAssembly. Hasta ahora eso era
 liviano: un `client.wasm`, CSS, JS de arranque, íconos. Con el agente en el navegador (**Cote**, en
-`veltylabs/mjosefa-cms`; el repo del asistente es `veltylabs/mjosefa-cote`) la aplicación también
+`cerover/mjosefa-cms`; el repo del asistente es `veltylabs/mjosefa-cote`) la aplicación también
 descarga **artefactos pesados**:
 
 | Artefacto | Tamaño | Cuánto cambia |

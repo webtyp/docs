@@ -1,7 +1,7 @@
 # Librerías WASM declaradas — master plan
 > **Status:** IN PROGRESS · 2026-11-28 · todo publicado y sin `replace`; solo queda la fase 1d (tests del edge en el entorno workerd existente).
 
-**Para retomar:** leer las skills **wasm**, **framework-map**, **isomorphic-libraries**, **ui-icons**/**ui-images** (precedente de declaración por archivo) y **api-design**. Proyecto de prueba: `veltylabs/mjosefa-cms` (`webtyp dev`).
+**Para retomar:** leer las skills **wasm**, **framework-map**, **isomorphic-libraries**, **ui-icons**/**ui-images** (precedente de declaración por archivo) y **api-design**. Proyecto de prueba: `cerover/mjosefa-cms` (`webtyp dev`).
 
 **Qué pasa hoy:** el navegador (`web/browser`) ya compila a ES Module con `goesm`, pero quedó un segundo camino WASM para el navegador detrás de `WEBTYP_FRONTEND=wasm`. Nadie escribe esa variable: solo la leen `app/client_goesm.go:17` y `sitec/wasm_builder_exec.go:124` (la misma regla en dos repos) y la ponen 3 tests de `sitec`. Efectos visibles: la TUI muestra el selector «Wasm Mode» (Grande stLib / Pequeño tinygo), que compila un `.wasm` que el navegador no usa, y 4 tests de `app` fallan porque prueban ese camino como si fuera el de siempre (`tests/caso1_trio_servido_test.go`, `tests/caso2_artefactos_emparejados_test.go`, `tests/bug_mode_switch_test.go`, `tests/bug_mode_switch_reload_test.go`). Además, un Worker WASM (ej. `pdf.wasm`) solo existe si **la app** crea a mano `web/workers/<nombre>/main.go` (`sitec/workers.go:13`); `webtyp/pdf` trae ese `main` solo como ejemplo (`pdf/examples/worker_pdf/main.go`).
 

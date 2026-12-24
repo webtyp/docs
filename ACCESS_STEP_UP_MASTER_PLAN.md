@@ -1,7 +1,7 @@
 # «Usuarios y roles» exige segundo factor — master plan
 > **Status:** IN PROGRESS · 2026-12-15 · Publicados: `view` v0.6.127, `rpc` v0.2.57, `base64` v0.0.7, `apptest` v0.0.15, `webauthn` v0.1.34 (y F1 `auth` v0.0.125). P9 respondida (A → D11): falta F4b (passkeys por `Browser.Device`, planes escritos, ejecución local en orden) y después F6 (publicar).
 
-**Para retomar:** skills `sign-in-and-permissions`, `project-layout`, `api-design`, `api-harness`, `zero-debt`, `testing`. Prueba en `veltylabs/mjosefa-cms`.
+**Para retomar:** skills `sign-in-and-permissions`, `project-layout`, `api-design`, `api-harness`, `zero-debt`, `testing`. Prueba en `cerover/mjosefa-cms`.
 
 ## Preguntas abiertas
 Ninguna.
@@ -19,7 +19,7 @@ Ninguna.
 - **Publicados:** `view` v0.6.127 · `rpc` v0.2.57 · `base64` v0.0.7 · `apptest` v0.0.15 · `webauthn` v0.1.34.
 - **F4 parcial + F5:** `webauthn/frontend/` sin etiquetas; `auth/authority/devlogin*.go` con solo `dev`/`!dev`; `lang.json` de `auth`, `layout`, `access`; `auth/docs/ARCHITECTURE.md` y skill `sign-in-and-permissions`.
 - **Corrección 2026-12-15:** `auth` **no** está sin etiquetas: quedan `!wasm` en `tests/` (46 archivos) y `stories/` (5). Lo cierra F4b-auth etapa 4.
-- **En local con `replace`:** `webtyp/auth` (+ `auth/stories`), `webtyp/layout`, `webtyp/access`, `webtyp/appkit`, `veltylabs/mjosefa-cms`.
+- **En local con `replace`:** `webtyp/auth` (+ `auth/stories`), `webtyp/layout`, `webtyp/access`, `webtyp/appkit`, `cerover/mjosefa-cms`.
 
 ## Fases pendientes (en este orden)
 | Fase | Repo | Qué | Estado |
@@ -36,7 +36,7 @@ Ninguna.
 | F6 | cascada | `gopush` en orden `view`, `webauthn` → `keyring` → `auth` (+ `tests`, `stories`) → `access`, `layout` (con `components/themetoggle`) → `appkit` → `mjosefa-cms` → `appkitc`; 0 `replace` al final. Puerta 🔵 del dueño | espera F4b |
 
 ## Bloqueos
-- 2026-12-15 · F6 espera F4c. `mjosefa-cms` ya compila (servidor y navegador); `gotest` falla en `sides` (F4c-devflow) y en `stories` por H-ENCOUNTER-09, que es de la ola de la ficha clínica (`veltylabs/mjosefa-cms/docs/FICHA_CLINICA_DOCUMENTOS_MASTER_PLAN.md` P23), no de esta.
+- 2026-12-15 · F6 espera F4c. `mjosefa-cms` ya compila (servidor y navegador); `gotest` falla en `sides` (F4c-devflow) y en `stories` por H-ENCOUNTER-09, que es de la ola de la ficha clínica (`cerover/mjosefa-cms/docs/FICHA_CLINICA_DOCUMENTOS_MASTER_PLAN.md` P23), no de esta.
 - Verificación de `mjosefa-cms`: `go build ./...` no sirve (incluye `web/browser`, que solo compila para el navegador); usar `go build ./config/... ./migrate/... ./web/server/... && GOOS=js GOARCH=wasm go vet ./web/browser/`.
 
 ## Relación con otras olas

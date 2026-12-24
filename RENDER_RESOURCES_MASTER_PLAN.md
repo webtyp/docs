@@ -14,7 +14,7 @@ muestra unos 1.950: `platformd` monta la vista de **todas** las pantallas al arr
 en el DOM»). Las ocultas conservan su DOM, señales y suscripciones: memoria y trabajo que nadie ve.
 
 Para retomar: skills **framework-map**, **dom-elements**, **widget-styling**, **wasm**, **api-design**; probar en
-`veltylabs/mjosefa-cms` (MCP de webtyp; medir con la pestaña al frente: en segundo plano el navegador limita a 1 cuadro/s).
+`cerover/mjosefa-cms` (MCP de webtyp; medir con la pestaña al frente: en segundo plano el navegador limita a 1 cuadro/s).
 
 ## Preguntas abiertas
 

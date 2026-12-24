@@ -1,11 +1,11 @@
 # Agenda del doctor en vivo (ficha clínica) — master plan
 > **Status:** IN PROGRESS · 2026-11-20 · A1–A3, A6 y la ronda de correcciones visuales (A7) en local con `replace`, verificados en vivo; espera que el dueño lo mire. Pendientes: A0 (PR #20), A4 (chat), A8 (`staffCaller` de booking)
 
-**Para retomar:** skills `codejob` («gopush and local `replace`»), `events-queues-and-alerts` (regla de avisos), `app-modules`, `testing`. Probar en `~/Dev/Project/veltylabs/mjosefa-cms` (DEV_AUTOLOGIN abre la sesión de «Cesar», que es el profesional `1789255672828331302`).
+**Para retomar:** skills `codejob` («gopush and local `replace`»), `events-queues-and-alerts` (regla de avisos), `app-modules`, `testing`. Probar en `~/Dev/Project/cerover/mjosefa-cms` (DEV_AUTOLOGIN abre la sesión de «Cesar», que es el profesional `1789255672828331302`).
 
 **Qué pidió el dueño:** el doctor elige en un `selectsearch` una reserva de su día y ve las fichas de ese paciente; la lista cambia sola cuando entra o cambia una reserva. Sistema anterior y demo de referencia (`~/Dev/Archive/app-demo/modules/medicalhistory`):
 
-![ficha](../../veltylabs/modules/clinical_encounter/docs/img/agenda-old-1-ficha.png) ![selector](../../veltylabs/modules/clinical_encounter/docs/img/agenda-old-2-selector.png) ![paciente](../../veltylabs/modules/clinical_encounter/docs/img/agenda-old-3-paciente.png)
+![ficha](../../cerover/modules/clinical_encounter/docs/img/agenda-old-1-ficha.png) ![selector](../../cerover/modules/clinical_encounter/docs/img/agenda-old-2-selector.png) ![paciente](../../cerover/modules/clinical_encounter/docs/img/agenda-old-3-paciente.png)
 
 **Qué funciona ahora (verificado en vivo por MCP, 2026-11-20 15:45):**
 - Al abrir «Historial Clínico» se lee `my_agenda_result` (asíncrono, en el primer `OnAfterReload`); el selector: «Nombre, 84 años · RUT · 16:30 · Confirmada», la pendiente atenuada sin poder elegirse; sin buscador (`HideSearch`).
@@ -45,7 +45,7 @@ Ninguna.
 | A6 | devskills | `events-queues-and-alerts` (avisos), `widget-styling` (`OneLine`), `app-modules` (lista filtrada por selector), con líneas STATUS; sincronizado (`devskills -f`), sin publicar | 🟢 local |
 | P | todos | Publicar en orden de dependencias con `gopush` (la cascada quita cada `replace`): dom → widget → sse → view → form → components → layout → appkit → staff_manager, client_directory, appointment_booking → clinical_encounter → mjosefa-cms; borrar las líneas STATUS de `events-queues-and-alerts`, `widget-styling` y `app-modules`, y este master | 🔴 tras revisión del dueño |
 
-**Trabajo de otro agente en los mismos repos (no commitear ni revertir por error):** UI_BUGS de Antigravity (`veltylabs/mjosefa-cms/docs/UI_BUGS_MASTER_PLAN.md`): `appkit/browser/browser.go` (`GroupScreens`), `view/screen.go`, casi todo `components` salvo `selectsearch`, `appointment_booking/{definition*,lang.json,svg.go,ui/*}`, `staff_manager/{docs,rule_staff_member_delete.go,tests/test_staff_delete_test.go}`, `clinical_encounter/{tests/model_test.go,ui/svg.go}`, en mjosefa-cms todo menos `config/services/backend.go` y las dos líneas `replace`. `appointment_booking/ui` no compila hoy por ese trabajo (`calendarslider.New`).
+**Trabajo de otro agente en los mismos repos (no commitear ni revertir por error):** UI_BUGS de Antigravity (`cerover/mjosefa-cms/docs/UI_BUGS_MASTER_PLAN.md`): `appkit/browser/browser.go` (`GroupScreens`), `view/screen.go`, casi todo `components` salvo `selectsearch`, `appointment_booking/{definition*,lang.json,svg.go,ui/*}`, `staff_manager/{docs,rule_staff_member_delete.go,tests/test_staff_delete_test.go}`, `clinical_encounter/{tests/model_test.go,ui/svg.go}`, en mjosefa-cms todo menos `config/services/backend.go` y las dos líneas `replace`. `appointment_booking/ui` no compila hoy por ese trabajo (`calendarslider.New`).
 
 ## Bloqueos
 - Ninguno.

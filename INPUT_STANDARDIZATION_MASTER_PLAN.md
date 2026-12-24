@@ -1,7 +1,7 @@
 # Estandarización de componentes de entrada de usuario — master plan
 > **Status:** IN PROGRESS · 2026-12-07 · F1–F4 🟢 en local (`gotest` ✅ en `css`, `widgetstyle`, `components`, `form`; `devskills -f` ✅); espera revisión del dueño para publicar en cascada
 
-**Para retomar:** leer `master-plan` y `ui-consistency`. Probar en vivo en `~/Dev/Project/veltylabs/modules/appointment_booking` (`seed.Demo()`) o `~/Dev/Project/veltylabs/mjosefa-cms` apuntando con `replace` a los repos locales, o publicar en cascada cuando el dueño apruebe.
+**Para retomar:** leer `master-plan` y `ui-consistency`. Probar en vivo en `~/Dev/Project/cerover/modules/appointment_booking` (`seed.Demo()`) o `~/Dev/Project/cerover/mjosefa-cms` apuntando con `replace` a los repos locales, o publicar en cascada cuando el dueño apruebe.
 
 **Hecho en local (pendiente de publicar):**
 - `webtyp/css`: `catalog.go`, `css.go`, `css.reset.go`, `css_test.go` — `--control-height: 2.5rem` / `--control-height-compact: 2.25rem` en escritorio y `@media (max-width: 639.98px), (pointer: coarse)` con `3rem` / `2.75rem`; `select` usa `ControlHeight.Var()`. `gotest` ✅ (88.8%).
@@ -14,7 +14,7 @@
   - `conformance_test.go`: `PartCreate` en allowlist de filas de lista.
   - `gotest` ✅ (vet, style, race, tests, wasm; 69.4%).
 - `webtyp/form` (`replace` locales: `components => ../components`, `css => ../css`, `widgetstyle => ../widgetstyle` en `go.mod`): `css.go` usa `InputBox()` en `PartInput` y `PartCheckOption`. `gotest` ✅ (vet, style, race, tests, wasm; 82.6%).
-- `veltylabs/modules/appointment_booking` (prueba en vivo, puerto 8080): `seed/demo.go:202` (`base64.EncodeToString` → `base64.Encode`) y `replace` locales a `css`, `widgetstyle`, `components`, `form` en `go.mod` — `CLIENT ✅ build ok`, 0 errores JS.
+- `cerover/modules/appointment_booking` (prueba en vivo, puerto 8080): `seed/demo.go:202` (`base64.EncodeToString` → `base64.Encode`) y `replace` locales a `css`, `widgetstyle`, `components`, `form` en `go.mod` — `CLIENT ✅ build ok`, 0 errores JS.
 - `webtyp/devskills`: `skills/ui-consistency/SKILL.md` actualizado con contrato de entradas (con línea `STATUS` temporal) y sincronizado (`devskills -f`).
 
 **Para publicar (cuando el dueño apruebe):**
@@ -50,4 +50,4 @@ Ninguna.
 
 ## Relación con otras olas
 - UI_CONSISTENCY (cerrada; reglas en la skill **ui-consistency**): roles de color y layout; esta ola estandariza el comportamiento e interacción de los controles de entrada.
-- [mjosefa-cms RECEPCION_VISITAS_MASTER_PLAN](../../veltylabs/mjosefa-cms/docs/RECEPCION_VISITAS_MASTER_PLAN.md): primer consumidor directo de `selectsearch` y `calendarslider` estandarizados.
+- [mjosefa-cms RECEPCION_VISITAS_MASTER_PLAN](../../cerover/mjosefa-cms/docs/RECEPCION_VISITAS_MASTER_PLAN.md): primer consumidor directo de `selectsearch` y `calendarslider` estandarizados.

@@ -98,8 +98,8 @@ flowchart LR
 | 3 | network_manager | (publicado) | network v0.1.2 ✅ | ✅ v0.1.10 · segunda ronda mía: `IsPlanStale/IsConflicts` en vez de comparar textos; Jules había revertido el frontmatter de codejob (restaurado) |
 | 3 | webtyp/network (+ `IsPlanStale`, `IsConflicts`) — arreglo de raíz | (publicado) | — | ✅ v0.1.2 |
 | 3 | webtyp/auth (+ `IsNotFound`, `IsInvalidRUT`, `IsRUTTaken`) | (publicado) | orm v0.12.8 ✅ | ✅ v0.0.68 · PR #6 + revisión: `tests/go.mod` había bajado versiones (events v0.0.6 aún no estaba en sumdb) → restaurado; test a `tests/` |
-| 3 | veltylabs/modules/room_layout | (publicado, ejecutado en sesión) | orm v0.12.8 ✅ | ✅ v0.3.2 · la sesión de Jules falló; 16 centinelas → `domainError`, `mapErrorStatus` con `switch`, test que fija códigos y textos |
-| 3b | veltylabs/mjosefa-cms, veltylabs/iam | hecho en sesión | rbac v0.0.15 ✅ | ✅ mjosefa-cms v0.0.22 · iam v0.0.22 (publicado en la rama `security-hardening`, que va 98 commits delante de `main`) |
+| 3 | cerover/modules/room_layout | (publicado, ejecutado en sesión) | orm v0.12.8 ✅ | ✅ v0.3.2 · la sesión de Jules falló; 16 centinelas → `domainError`, `mapErrorStatus` con `switch`, test que fija códigos y textos |
+| 3b | cerover/mjosefa-cms, veltylabs/iam | hecho en sesión | rbac v0.0.15 ✅ | ✅ mjosefa-cms v0.0.22 · iam v0.0.22 (publicado en la rama `security-hardening`, que va 98 commits delante de `main`) |
 | 4 | webtyp/devflow | `devflow/docs/PLAN_NOREFLECT_GUARD.md` (estacionado; pasa a `PLAN.md` al despacharlo) | olas 1–3 publicadas | 📝 escrito, no despachar antes |
 
 Módulos de la ola 3 (comparaciones de centinelas, sin tests): appointment_booking 13,

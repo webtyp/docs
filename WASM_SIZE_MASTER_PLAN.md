@@ -3,7 +3,7 @@
 
 **Qué es:** bajar lo que pesa `browser.wasm` encontrando código repetido y librerías que hacen demasiado, y partiéndolas para que su código se reutilice. Sale de BUILD_DESTINATIONS (P13 de allí): separar backend y front por paquetes ordena el código pero no baja el tamaño.
 
-**Cómo se mide (igual en cada pasada):** en `veltylabs/mjosefa-cms`, `tinygo build -target wasm -opt=z -panic=trap -tags browser -size full -o /tmp/b.wasm ./web/browser` da el peso por paquete; con `-no-debug` y `gzip -9` se obtiene el binario que se publica. Punto de partida (2026-11-17, 8 módulos, TinyGo 0.41.1): 1,44 MB, 472 KB gzip; 1,15 MB de código y datos.
+**Cómo se mide (igual en cada pasada):** en `cerover/mjosefa-cms`, `tinygo build -target wasm -opt=z -panic=trap -tags browser -size full -o /tmp/b.wasm ./web/browser` da el peso por paquete; con `-no-debug` y `gzip -9` se obtiene el binario que se publica. Punto de partida (2026-11-17, 8 módulos, TinyGo 0.41.1): 1,44 MB, 472 KB gzip; 1,15 MB de código y datos.
 
 ## Preguntas abiertas
 

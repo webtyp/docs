@@ -3,7 +3,7 @@
 
 Una pantalla «Importar» dentro de «Base de datos» para correr una importación (`webtyp.com/dataimport`) desde la
 interfaz: elegir el respaldo, ensayar, ver el informe y aplicar. Hoy lo mismo se hace por consola
-(`veltylabs/mjosefa-cms/migrate/pastdb/README.md`).
+(`cerover/mjosefa-cms/migrate/pastdb/README.md`).
 
 ## Preguntas abiertas
 

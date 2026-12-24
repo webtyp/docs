@@ -1,7 +1,7 @@
 # Dinero y contabilidad de la clínica — master plan
 > **Status:** IN PROGRESS · 2026-10-22 · M1b, M4b-0, M4b-1, M4b-1c, M4b-3 (`transbank` v0.2.0), M4c, M4c-1, M4d-1, `business_calendar` (v0.5.0), `tuu` (v0.2.0), `payment_manager` (v0.4.0) cerrados; pasos 1 a 4 completados; solo `cash_manager` v0.2.0 en curso
 
-Por qué (histórico): [MONEY_FLOWS_DESIGN.md](MONEY_FLOWS_DESIGN.md) · APIs de TUU: [tuu/docs/ARCHITECTURE.md](../../veltylabs/packages/tuu/docs/ARCHITECTURE.md) · **Diagrama del cobro (hoy y decidido):** [clinical_encounter/docs/diagrams/CHECKOUT_FLOW.md](../../veltylabs/modules/clinical_encounter/docs/diagrams/CHECKOUT_FLOW.md) · Forma de trabajo: skill **master-plan**.
+Por qué (histórico): [MONEY_FLOWS_DESIGN.md](MONEY_FLOWS_DESIGN.md) · APIs de TUU: [tuu/docs/ARCHITECTURE.md](../../veltylabs/packages/tuu/docs/ARCHITECTURE.md) · **Diagrama del cobro (hoy y decidido):** [clinical_encounter/docs/diagrams/CHECKOUT_FLOW.md](../../cerover/modules/clinical_encounter/docs/diagrams/CHECKOUT_FLOW.md) · Forma de trabajo: skill **master-plan**.
 
 ## Preguntas abiertas
 

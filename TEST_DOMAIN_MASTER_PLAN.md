@@ -1,5 +1,5 @@
 # Pruebas del dominio — master plan
-> **Status:** IN PROGRESS · 2026-11-24 · **22/22 historias 🟢 en verde contra Postgres real + Chrome** (catálogo completo de `mjosefa-cms` implementado y pasando en local; listo para revisión y publicación del dueño)
+> **Status:** IN PROGRESS · 2026-12-22 · D20 (conductores de prueba) hecho en local: las 6 piezas tienen conductor y los `given.go` de 7 módulos ya los usan; falta el resto de piezas (lista `pendingDrivers`, solo se achica) · historias de recepción (RECEPTION_DESK F4) pendientes de aprobación de usabilidad del dueño · 22/22 historias del catálogo 🟢 antes de la ola de acciones en la fila
 
 Cada agente agrega pruebas sin criterio de dominio: `mjosefa-cms/tests/` tiene 34 pruebas en 20 archivos y la
 mayoría prueba el framework, no la clínica (`TestMCPClosedByDefault`, `TestDefaultDeny_NoAuthorizeConfigured`,
@@ -16,7 +16,9 @@ con cualquier DSN; `devbrowser` ya maneja Chrome (chromedp). Nada los une.
 
 ## Preguntas abiertas
 
-Ninguna. (P13 resuelta en local 2026-11-23: `view.Saver.Save` llena el registro enviado con la respuesta del servidor y `layout/crudview` pasa a editar el registro creado, serializa guardados en vuelo y limpia `ServerOnly` al crear una ficha nueva.)
+Ninguna.
+
+(P13 resuelta en local 2026-11-23: `view.Saver.Save` llena el registro enviado con la respuesta del servidor y `layout/crudview` pasa a editar el registro creado, serializa guardados en vuelo y limpia `ServerOnly` al crear una ficha nueva.)
 
 ## Catálogo de historias (mjosefa-cms)
 
@@ -79,6 +81,7 @@ carpeta queda ordenada por dominio y número. «2 sesiones» = dos navegadores a
 | D11 | **Id de historia `H-<DOMINIO>-<NN>`**, número por dominio, sin renumerar; archivo `stories/h_<dominio>_<nn>_<flujo>.go`; la subprueba lleva el id (`TestStories/H-ENCOUNTER-01`) y la fila de `docs/TESTS.md` también (dueño, 2026-11-20) | E2, E5 |
 | D12 | **Colores de estado de una historia**: 🔵 por revisar, 🟡 construyendo, 🟠 depurando, 🔴 no pasa, 🟢 lista e implementada; `gotest -stories` escribe 🟢/🔴, el agente marca 🟡/🟠 mientras trabaja (dueño, 2026-11-20) | E2, E5 |
 | D13 (P11) | **Al guardar un profesional con RUT, `staff_manager` le da su cuenta de entrada** por su interfaz `SignInAccounts` (`GiveSignIn(rut, name)`); `appkit` la entrega en `Deps.SignInAccounts`, conectada tarde al modo que sepa dar cuentas (`auth.GivesSignIn`, que `trusted_ip` implementa); sin modo que pueda, guardar responde `ErrNoAccountGiver`. Además corrige que el profesional heredaba el `UserId` del administrador que lo creaba | hecho en local |
+| D20 (P20) | **Cada pieza interactiva trae su conductor de prueba** en `webtyp.com/components/drive/<pieza>` (Component Harness de Angular CDK, drivers de Wix); la historia dice el dominio, el `given.go` del módulo arma con sus partes y los conductores, y nunca importa `webtyp.com/components/<x>` ni usa sus clases. Se escribe con el teclado donde está el foco (`Session.Keyboard()`). `TestInteractiveComponentsShipADriver` exige conductor a toda pieza con manejador `On…`; `pendingDrivers` solo se achica (skills **testing** y **components**) | 🟢 local: `selectsearch`, `targetlist`, `rowmenu`, `calendarslider`, `weekgrid`, `chipgrid`; H-BOOKING-04 |
 
 ## Fases
 
@@ -110,6 +113,15 @@ El dueño publicó la cascada el 2026-11-20 23:17 (server v0.2.142, staff_manage
 - Correr: `cd mjosefa-cms && go test -tags stories -run TestStories -v ./tests/` (3 historias, ~20 s; H-ACCESS-03 roja por P12).
 - Publicar (tras revisión): devflow, postgres, layout, auth → appkit → staff_manager → apptest → auth/stories, staff_manager/stories → mjosefa-cms.
 - Hallazgo (este dominio): las pruebas de los módulos usan `storage/mem`, que no revisa llaves foráneas; el fallo del primer administrador solo apareció contra Postgres.
+
+## Trabajo local sin publicar (D20)
+
+- **apptest**: `session.go` (`Click()` enfoca antes de pulsar, `IsVisible()`), `keyboard.go` nuevo (`Session.Keyboard()`, `Type`, `Press` con teclas reales).
+- **components**: `drive/` módulo nuevo (`go.mod` con `replace` `..`, apptest, widgetstyle): `doc.go`, `selectsearch/` (`Drive(ses, placeholder)`, `Only`, `Open`, `Choose`, `Search`, `ExpectOption`, `ExpectNoOption`, `ExpectChosen`, `Option`), `rowmenu/`, `targetlist/`, `calendarslider/`, `weekgrid/` (`Draw(día, desde, hasta)`, `Open`, `Edit`, `ExpectBand`), `chipgrid/`; `drive_conformance_test.go`; `selectsearch.go` (`AttrPlaceholder` en la raíz); `weekgrid.go` (`data-day` en cada columna, `ClsCol`).
+- **Módulos** (`stories/given.go` y las historias, `stories/go.mod` con `replace` `webtyp.com/components/drive`, components, apptest, widgetstyle): appointment_booking (`WriteNote`, `Reservation`; `ui.TextAllServices`/`TextAllStaff` exportados), business_calendar, client_directory (`ui.TextSearchPatient` exportado; el paso paciente es un selectsearch y la historia seguía usando searchbar), clinical_encounter, room_layout (`AssignShift`), device_manager, staff_manager.
+- **mjosefa-cms** `go.mod`: `replace` `webtyp.com/components/drive`, `client_directory/stories`.
+- Verificar: `gotest` en `components` (incluye la conformidad de conductores) y `go vet ./...` en `components/drive` y en cada `stories/`; `go test -tags stories ./tests/ -run TestStories/H-BOOKING-04` en mjosefa-cms.
+- Sigue: conductores del resto de `pendingDrivers` cuando una historia los toque (searchbar, targetdate, thumbstrip, stepindicator… aún usados por clase en client_directory, clinical_encounter, room_layout, business_calendar).
 
 ## Bloqueos
 

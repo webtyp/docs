@@ -1,7 +1,7 @@
 # Plan — paso 83a: historias «cerrado por defecto» `H-STAFF-02` y `H-CATALOG-02`
 
 Master: [EXECUTION_ORDER_MASTER_PLAN.md](EXECUTION_ORDER_MASTER_PLAN.md) paso 83. Catálogo: [TEST_DOMAIN_MASTER_PLAN.md](TEST_DOMAIN_MASTER_PLAN.md). Skill **testing**.
-Repos: `veltylabs/modules/staff_manager/stories`, `veltylabs/modules/service_catalog/stories`, `veltylabs/mjosefa-cms/tests`.
+Repos: `cerover/modules/staff_manager/stories`, `cerover/modules/service_catalog/stories`, `cerover/mjosefa-cms/tests`.
 Lo que se prueba ya existe en el código (`staff_manager/rule_staff_member_create.go:34` `SuspendSignIn`; `service_catalog/errors.go:21` `ErrActiveNeedsPrice`): este plan solo escribe historias. Si una historia sale roja, **no arregles el módulo**: anota `🚫` con el error literal.
 
 Las historias corren con la interfaz en inglés: los mensajes se comparan con la constante del error, nunca con un texto copiado.
@@ -71,7 +71,7 @@ Las historias corren con la interfaz en inglés: los mensajes se comparan con la
 
 `H-STAFF-02` falló en `GiveRoomWithThisPC`: el mapa no ofrece a un profesional inactivo (es lo correcto). Y una entrada rechazada no dice por qué (`auth.WriteIssueError`: una cuenta suspendida recibe el mismo 401 que un equipo no registrado), así que la historia no puede probar la suspensión por la entrada; eso lo prueba `staff_manager/tests/test_staff_sign_in_test.go` `TestStaffSignIn_InactiveSuspendsAccount`. La historia prueba lo que se ve: el inactivo no se ofrece, un activo sí (control: sin él, «no aparece» pasaría siempre), y al activarlo se le da box y entra.
 
-1. `veltylabs/modules/room_layout/stories/given.go`: partir `GiveRoomWithThisPC` (`:107`) en dos funciones nuevas, sin cambiar lo que hace:
+1. `cerover/modules/room_layout/stories/given.go`: partir `GiveRoomWithThisPC` (`:107`) en dos funciones nuevas, sin cambiar lo que hace:
    ```go
    // PrepareRoomWithThisPC configura el mapa: un piso, un box y un PC enlazado a este equipo; deja la pantalla en «Operación».
    func PrepareRoomWithThisPC(admin *apptest.Session) {
@@ -161,7 +161,7 @@ Las historias corren con la interfaz en inglés: los mensajes se comparan con la
    package stories
 
    import (
-   	servicecatalog "github.com/veltylabs/service_catalog"
+   	servicecatalog "github.com/cerover/service_catalog"
    	"webtyp.com/apptest"
    )
 

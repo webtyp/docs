@@ -12,7 +12,7 @@ Order: **H1 → F publish** (F's cascade would break mjosefa-cms while `config/l
 | F | fmt v1.1.0 (minimal layer) | webtyp/fmt | local | ✅ done, tag pending H1 |
 | H1 | Project translations as data | mjosefa-cms | local | ⏳ next |
 | H2 | `Label`/`Help` and English keys in modules | veltylabs/modules/* | local | ⏳ after H1 |
-| H3 | appointment_booking seed test | veltylabs/modules/appointment_booking | local | ⏳ |
+| H3 | appointment_booking seed test | cerover/modules/appointment_booking | local | ⏳ |
 | X1 | crudp: broken tests, unpublished commit | webtyp/crudp | plan needed | ⛔ blocked |
 | X2 | sitetheme · client-monjitaschillan-platform | veltylabs | maintainer | ⏸ parked |
 | X3 | components tests → `tests/` (~75 files) | webtyp/components | plan needed | ⏸ |

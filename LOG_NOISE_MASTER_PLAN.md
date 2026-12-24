@@ -1,7 +1,7 @@
 # Logs de `webtyp dev` sin ruido repetido — master plan
 > **Status:** IN PROGRESS · 2026-11-20 · F1a (TUI) en local con `replace`, esperando que el dueño lo vea en vivo; F1b (anillo MCP) y D1 sin empezar
 
-**Para retomar:** skills `console-logs`, `webtyp-app`, `testing`, `codejob` («gopush and local `replace`»). Probar en `~/Dev/Project/veltylabs/mjosefa-cms`: guardar varias veces un `.go` del servidor y mirar `BUILD/SERVER` en la TUI y en `app_get_logs`.
+**Para retomar:** skills `console-logs`, `webtyp-app`, `testing`, `codejob` («gopush and local `replace`»). Probar en `~/Dev/Project/cerover/mjosefa-cms`: guardar varias veces un `.go` del servidor y mirar `BUILD/SERVER` en la TUI y en `app_get_logs`.
 
 **Causa del ruido que ya se arregló en local (devtui, modo cliente):** el frame de la animación `[...` reescribía «la última línea del manejador», no la suya. La salida de la app que llegaba durante un reinicio («Starting server on port 8080») era pisada por el siguiente frame, y cada reinicio dejaba una copia congelada de «Restarting server... .». Además una línea idéntica solo se juntaba si era la última del manejador.
 
