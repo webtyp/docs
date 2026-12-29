@@ -1,47 +1,54 @@
-# Presencia pública (sitio web y redes) desde los datos del sistema — master plan
-> **Status:** IN PROGRESS · 2026-12-24 · El sitio se publica desde la app (botón Publicar, Worker con dominio propio) y sigue los cambios de los módulos públicos. Todo publicado el 2026-12-24 (abajo); P9 publicado en css/widgetstyle, falta llevarlo a `mjosefa-cms` (D15); quedan las fases F7–F9. El editor del sitio pasó a [SITE_EDITOR_MASTER_PLAN.md](SITE_EDITOR_MASTER_PLAN.md).
+# Presencia pública: sitio web, su editor, buscadores y redes — master plan
+> **Status:** IN PROGRESS · 2026-12-29 · El sitio se edita y se publica desde la app. **F15 (avisos que salen solos, p. ej. un cierre): librerías publicadas**; falta conectarla en la app consumidora y desplegar.
 
-Toda app necesita mostrarse hacia afuera (sitio web, buscadores, y luego redes) con lo que ya tiene en el sistema. El framework lo arma desde los campos marcados públicos y lo publica como sitio estático, **sin que todos los sitios se vean iguales**.
+El framework arma el sitio desde los campos marcados públicos y lo publica como sitio estático, **sin que todos los sitios se vean iguales**.
 
-**Para retomar:** skills **master-plan**, **api-design**, **public-site-design**, **widget-styling**, **codejob** (publicar), **secrets** (tokens). Cómo funciona hoy: [publicsite/README.md](../publicsite/README.md) y [publicsite/docs/ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Probar en `cerover/mjosefa-cms` (`restart_development`; pantallas «Vista previa», «Sitio público», «Secciones del sitio») y en la demo autónoma `webtyp/publicsite` (`webtyp dev`, `seed.Demo()`). Detalle del despliegue del cliente (dominio, Worker, túnel): solo en el repo privado de la app, nunca aquí.
+**Para retomar:** skills **master-plan**, **api-design**, **public-site-design**, **ui-consistency**, **widget-styling**, **codejob** (publicar), **secrets**. Cómo funciona hoy: [publicsite/README.md](../publicsite/README.md) y [ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Probar los cambios en la demo en memoria `webtyp/publicsite`; en `cerover/mjosefa-cms` (`#publicsite.site`) solo mirar (el puerto de cada una lo da `list_development`: cambia según cuál arranca primero): **«Publicar» ahí publica el sitio real**. Dominio, Worker y datos del cliente: solo en el repo privado de la app, nunca aquí.
 
-**Qué funciona hoy (verificado en vivo 2026-12-24):**
-- «Sitio público» es un solo formulario ya cargado (sin lista ni «+»), con «Última publicación» bloqueada y el botón **Publicar**: muestra «Publicando el sitio…» con el botón ocupado y luego «Sitio publicado»; si falla, dice por qué y no guarda nada.
-- El dominio del cliente y `www` sirven el sitio desde un Worker de Cloudflare (200 en página, hoja, script, ícono y fotos; 0 errores JS). El CMS sigue por el túnel. El Worker de prueba y las entradas viejas del túnel están borrados.
-- Un cambio en organización, horarios, Personal o Especialidades vuelve a publicar solo (`WatchPublicModules`). Si eso debe pasar a «cambios pendientes con punto rojo» lo decide SITE_EDITOR P1.
-- El aviso de Edge «[Intervention] Images loaded lazily…» no es un error (la primera foto del hero es `eager`, el resto `lazy`).
-
-**Cómo verificar:** `gotest` en cada repo de abajo; en vivo: «Sitio público» → Publicar → la fecha de «Última publicación» cambia y el sitio responde 200 con el contenido nuevo.
+**Qué funciona hoy:** una sola pantalla «Sitio web» con el sitio a un lado y el panel al otro (en teléfono lo cubre); el sitio se ve limpio y solo la sección elegida lleva marco y lápiz; «Cambios sin publicar», «Publicar» y, en gris bajo el botón, «Última publicación», al pie. Un cambio en Personal, Especialidades, textos o fotos espera «Publicar». El dominio y `www` salen de un Worker de Cloudflare.
 
 ## Preguntas abiertas
 
-- Ninguna.
+Ninguna.
 
 ## Decisiones por implementar
 | # | Decisión | Dónde se implementa |
 |---|---|---|
-| D4 (P4) | Etapa 2: **Meta** (Instagram, Facebook, WhatsApp) desde los mismos datos públicos, vía `externalcalls` + `keyring` | módulo Meta nuevo (después del editor) |
-| D15 (P9 B, 2026-12-24) | Hover, focus y press salen del tema: **publicado css v0.4.52 y widgetstyle v0.0.17**, verificado en la demo (con `--color-primary` verde, «pressed» pinta verde oscuro). Falta: `components` sigue en css v0.4.50/widgetstyle v0.0.15 (la cascada lo saltó por trabajo en curso de otro agente en `sidedrawer/`); `mjosefa-cms` tiene en local css v0.4.52 + widgetstyle v0.0.17 con `gotest` verde, sin publicar (publicar = Release al servidor) | `components`, `mjosefa-cms` |
-| D14 (crud A, 2026-12-24) | Ahora que `crud` devuelve el error de una llamada `WaitForReply`, «Publicar» deja de correr dentro de la regla Update y pasa a `ExternalCalls: {Name: "Publish", Mode: model.WaitForReply}` | `publicsite` (`definition.go`, `rule_public_site_settings_update.go` → `call_public_site_settings_Publish.go`) |
+| D1 (P1/P5) | Un solo motor: `misitio` pasa a `webtyp/publicsite`, que absorbe `veltylabs/site_content` y `sitetheme`; `site_manager` queda como registro de sitios, planes y membresías | F8 |
+| D4 (P4) | Etapa 2: **Meta** (Instagram, Facebook, WhatsApp) desde los mismos datos públicos, vía `externalcalls` + `keyring` | módulo Meta nuevo |
+| D14 (crud A) | «Publicar» sale de la regla Update y pasa a `ExternalCalls: {Name: "Publish", Mode: model.WaitForReply}` | `publicsite` (`definition.go`, `rule_public_site_settings_update.go` → `call_public_site_settings_Publish.go`) |
+| D23 (P16 A, dueño 2026-12-29) | Un dato que es un hecho sale al sitio **al guardarlo**; el módulo lo declara (`PublicTiming: model.PublishedOnSave`): cierres, feriados, horario de atención e institución (teléfono, dirección). Sale sobre lo último publicado, sin arrastrar textos ni fotos pendientes. Lo demás espera «Publicar» (la burbuja con la cantidad en el menú «Sitio web» ya existe). Si el sitio no responde, se reintenta solo | F15 |
+| D24 (P17 A, dueño 2026-12-29) | Sale solo si quien guarda puede publicar el sitio; si no, **espera la aprobación** de quien puede, que lo aprueba con un botón, solo ese cambio | F15 |
+| D25 (P18 B, dueño 2026-12-29) | El **motivo** del cierre lo lee el público tal como se escribe; es **opcional**: vacío, sale el texto por defecto. La ayuda del campo lo dice. Un solo campo, sin «mensaje para el público» | F15 |
+| D26 (dueño, 2026-12-29) | El aviso es una **ventana al entrar al sitio**, lo primero que se ve, no una franja que se pierde. Es una pieza de `landing`, con la marca y los colores del sitio, y sirve para **cualquier aviso de la clínica**, no solo cierres. **Vista aprobada:** [cómo se ve](../publicsite/docs/img/public-notice-proposal.png), [cómo se escribe](../publicsite/docs/img/public-notice-editor-proposal.png): se abre en cada visita (no al pasar de una página a otra), se cierra con «Entendido», ×, Esc o pulsando fuera; queda una línea arriba para releerlo; varios avisos van en la misma ventana. Pestaña «Avisos» en «Editar»: los cierres llegan solos y los propios llevan título, mensaje, desde/hasta y foto opcional. Un cierre se ve desde 7 días antes, y también en «Horario» y para buscadores (dentro de `openingHoursSpecification`, abre y cierra 00:00 con su fecha: la forma que documenta Google); se va al pasar el día o al borrarlo. No tapa toda la pantalla (Google lo castiga en teléfonos) y el contenido queda en la página para el buscador | F15 |
+| D16 (dueño, 2026-12-29) | Nadie escribe el orden: la persona mueve con Subir/Bajar y ve la posición. Contrato nuevo `view.WithManualOrder(campo)`, sirve también a `room_layout` y `service_catalog`, que ya guardan `position` | publicado con F10; contrato por revisar 🔵 |
 
 ## Fases
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| F7 | `publicsite`, app consumidora | Fuentes Roboto en el sitio estático (hoy sans-serif del sistema); `web/public` fijo en la app (debe venir de una constante compartida); en producción `/style.css` lleva hash y el sitio necesita la URL real; la vista previa no se redibuja al guardar una especialidad; 2 fotos de la demo repetidas | ⬜ |
-| F8 | `input`, `router`, `css`, `html`, `app` | Defectos de librería que tocan el sitio: `input.Text` rechaza `¿ ? ¡ !` y `Textarea` rechaza `¡ ¿`; `frame-ancestors 'self' 'self'` (falta en `router/security` una forma de pedir solo el mismo origen); `DocumentOptions.Head` escapa el marcado; en desarrollo `style.css` repite cada hoja de componente (330 KB) y no toma un `components` cambiado hasta reiniciar | ⬜ |
+| F15 | `definitionc`, `model`, `crud`, `organization`, `business_calendar`, `view`, `layout`, `publicsite`, `mjosefa-cms` | Avisos que salen solos al sitio (D23–D26) | librerías publicadas; falta `mjosefa-cms` |
+| F13 | `publicsite`, app consumidora | Fuentes Roboto en el sitio estático (hoy sans-serif del sistema); `web/public` fijo en la app; URL con hash de `/style.css`; la vista previa no se redibuja al guardar una especialidad | ⬜ |
+| F14 | `input`, `router`, `html`, `app` | `input.Text` rechaza `¿ ? ¡ !` y `Textarea` rechaza `¡ ¿`; `frame-ancestors` repite `'self'`; `DocumentOptions.Head` escapa el marcado; en desarrollo `style.css` repite cada hoja; en la vista previa, un enlace del menú del sitio cambia la dirección de la app (`#team`) | ⬜ |
+| F8 | `veltylabs/misitio`, `site_manager`, retirar `site_content` y `sitetheme` | D1 | 🔵 espera tu aprobación |
 | F9 | dueño | Textos de 15 especialidades sin descripción; permiso para usar el logo de la institución | 🔴 dueño |
 
-**Publicado 2026-12-24 (esta ronda, sin pendientes):** mjosefa-cms v0.0.158 (Release enviado al servidor; trae business_calendar v0.6.2) · app v0.9.65 · devtui v0.4.114 · devflow v0.4.289 · wizard v0.0.47 · tui v0.1.6 · lang v0.1.30 · definitionc v0.1.65 · business_calendar v0.6.2 · editorial v0.1.1 · service_catalog v0.6.88 · staff_manager v0.1.278 · cloudflareapi v0.0.3 · model v0.2.39 · crud v0.0.64 · definitioncheck v0.0.21 · form v0.4.104 · goflare v0.5.198 · view v0.6.144 · layout v0.3.212 · organization v0.0.10 · publicsite v0.0.14.
+### F15 — lo que falta
+Cómo funciona: [ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Versiones: `definitionc` v0.1.67, `model` v0.3.2, `crud` v0.1.2, `organization` v0.0.14, `business_calendar` v0.6.7, `view` v0.7.3, `layout` v0.4.3, `publicsite` v0.1.3.
+- **Cascada sin correr** (se publicó con `--no-cascade` para no cambiar la app antes de tiempo): `gopush --cascade-only` en esos repos.
+- **App consumidora:** subir a esas versiones y, en `config/backend/backend.go`, `buildPublicSite`, agregar `.WithNotices(d.Events, d.Notices)`. Probado en una copia aparte: compila y sus pruebas pasan. Desde ahí, un cierre guardado en la copia que publica sale al público.
+- **Al desplegar:** alguien pulsa «Publicar» una vez con la versión nueva (hasta entonces no hay «último publicado», y un cierre con otros cambios pendientes espera). Un rol que solo lee «Sitio web» no publica: sus cierres **esperan aprobación**.
 
-**Publicado P9 (2026-12-24):** css v0.4.52 · widgetstyle v0.0.17.
-
-**Publicado antes:** css v0.4.50 · html v0.0.43 · input v0.2.23 · widgetstyle v0.0.16 · components v0.8.110 · icons v0.0.68.
+### Pendiente de F12, al desplegar
+- Escribir «Ciudad» en Institución; comprobar que `www` responde 301 (el primer publicado crea el Worker `<sitio>-redirect`; solo probado contra un Cloudflare simulado) y que `robots.txt` lleva la línea `Sitemap`.
+- Textos que escribe la persona siguen en el `title` del navegador, que puede salir cortado: `calendarslider` (feriado), `weekgrid` (tramo), `targetlist`, `targethour` y `targetdate` (descripción). Mismo arreglo que `yeargrid`, como pieza común.
 
 ## Bloqueos
-- Ninguno.
+- F8 espera aprobación explícita (🔵): retira 2 repos y migra `misitio`.
 
 ## Relación con otras olas
-- SITE_EDITOR: pantalla única «Sitio web», cambios pendientes con punto rojo, markdown, sitio armado desde declaraciones, plantillas abiertas y fusión con `site_content`/`sitetheme` (D1). Aquí queda la publicación.
-- SELFHOST_DEPLOY C27 y C28: la cascada de `gopush` no actualiza los `go.mod` anidados, y guarda un corte de red como compuerta fallida (los dos se vieron al publicar esta ola).
-- Historia inestable H-ENCOUNTER-08 de `mjosefa-cms`: falla a veces con la suite completa en paralelo y sola pasa; cortó dos cascadas de esta ola. Pertenece a OFFLINE_FIRST/ficha clínica.
+- SELFHOST_DEPLOY C27 y C28: la cascada de `gopush` no actualiza los `go.mod` anidados, y guarda un corte de red como compuerta fallida.
+- OFFLINE_FIRST (`mjosefa-cms`): qué copia publica cuando hay varias sincronizadas; la historia inestable H-ENCOUNTER-08 cortó dos cascadas de esta ola.
+- Agenda (`appointment_booking`): al cerrar un día nadie avisa a los pacientes que **ya tienen hora** ese día (ningún módulo escucha `EventCalendarChanged`). Es un aviso a personas, no al público: va por `notify` / `whatsapp`, en el plan de reservas de la app.
+- D4 (Instagram, Facebook, WhatsApp): serán canales de los avisos de F15; F15 se diseña para que agregarlos no toque los módulos.
+- ROOM_MAP / documentos: usan `components/sidedrawer`, que ahora va al lado y no encima.
 - ARCHITECTURE D97: un solo layout de panel; los temas quedan para el sitio público.
