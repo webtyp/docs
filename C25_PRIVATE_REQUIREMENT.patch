@@ -1,0 +1,287 @@
+diff --git a/cmd/gopush/main.go b/cmd/gopush/main.go
+index 996af28..fb0a3c7 100644
+--- a/cmd/gopush/main.go
++++ b/cmd/gopush/main.go
+@@ -95,6 +95,7 @@ Flags:
+ 		os.Exit(1)
+ 	}
+ 	goHandler.SetSumDBClient(&gitmod.HTTPSumDB{})
++	goHandler.SetModuleProxy(&devflow.HTTPModuleProxy{})
+ 	goHandler.SetKeepReplaces(keepReplaces)
+ 	goHandler.SetWorkspaceWave(workspaceWave)
+ 	goHandler.SetServerRelease(deployment.ReleaseToServer(func(a ...any) { fmt.Println(a...) }))
+diff --git a/docs/GOPUSH.md b/docs/GOPUSH.md
+index eeb0f44..192b7b0 100644
+--- a/docs/GOPUSH.md
++++ b/docs/GOPUSH.md
+@@ -22,6 +22,7 @@ gopush 'commit message' [tag]
+ 
+ 0. **CODEJOB protection**: `gopush` rejects publishing if there is an active `CODEJOB` session in the repo's `.env`, as publishing would move the base branch under the agent.
+ 1. Verifies `go.mod`
++1.1. **No private requirement in a public module (C25)**: when the module is public (the Go proxy can list it), every `GOPRIVATE` module of its graph (`go list -m all`) must be public too; one the proxy cannot fetch fails the publish, naming it (`a public module requires a private module: … requires webtyp.com/x`), because it would build only on your machine and every GitHub Actions release or `go get` that reaches it would fail. Make that module public or drop the requirement. A proxy that does not answer is a warning, never a failed publish.
+ 2. **Hierarchical local `replace` chain** (default) or **Workspace wave** (`--workspace`):
+    - **Default (`gopush 'msg'`):** publishes only the current repo and its own unpublished local `replace` chain (`publishReplaceChain`), then runs a single parallel `runCascadeWave` for modules that depend on them.
+    - **Workspace wave (`gopush --workspace 'msg'`):** discovers all unpublished Go repositories across the workspace (`modfind.WorkspaceModules`, grouped by git repo root), skips repos with an active `CODEJOB` session (`running`) or broken external replaces, executes topological levels in parallel bounded by `GoTestHostSlots()` (`webtyp/device`), cuts only the affected `replace` branch on failure (saving full output to `/tmp/gopush-gate-<name>.log`), and runs one consolidated cascade at the end.
+diff --git a/go_handler.go b/go_handler.go
+index b0293e3..888d261 100644
+--- a/go_handler.go
++++ b/go_handler.go
+@@ -33,6 +33,7 @@ type Go struct {
+ 	extraPublishObjectors []gitmod.PublishObjector
+ 	useTinygo             bool
+ 	sumdb                 gitmod.SumDBClient
++	proxy                 ModuleProxy
+ 	cascadeLedger         string
+ 	isCascadeDependent    bool
+ 	isChainDependency     bool
+@@ -408,6 +409,11 @@ func (g *Go) Push(message, tag string, skipTests, skipRace, skipDependents, skip
+ 		}
+ 	}
+ 
++	// 1.1 A public module must not require a private one (C25)
++	if err := g.checkPrivateRequirements(); err != nil {
++		return gitmod.PushResult{}, err
++	}
++
+ 	// 1.2 Workspace wave by default: publish all unpublished workspace repos in parallel topological levels + 1 consolidated cascade
+ 	if workspaceWave {
+ 		published, failed, blocked, rootTag, err := g.publishWorkspaceWave(message, skipTests, skipRace, skipVerify, searchPath)
+diff --git a/private_requirements.go b/private_requirements.go
+new file mode 100644
+index 0000000..6a7b357
+--- /dev/null
++++ b/private_requirements.go
+@@ -0,0 +1,149 @@
++package devflow
++
++import (
++	"errors"
++	"fmt"
++	"net/http"
++	"sort"
++	"strings"
++	"sync"
++
++	"golang.org/x/mod/module"
++	"webtyp.com/command"
++)
++
++// ErrPrivateRequirement: a module anyone can download requires one only its
++// owner can, so it builds on the owner's machine and nowhere else (a GitHub
++// Actions release, a consumer's go get).
++var ErrPrivateRequirement = errors.New("a public module requires a private module")
++
++// ModuleProxy reports whether anyone can download a module path from the
++// public Go module proxy.
++type ModuleProxy interface {
++	Public(modulePath string) (bool, error)
++}
++
++// HTTPModuleProxy is the real ModuleProxy, backed by proxy.golang.org: a
++// module it can list is public; one it cannot fetch (404/410) is private.
++type HTTPModuleProxy struct {
++	Client *http.Client // nil = http.DefaultClient
++}
++
++func (p *HTTPModuleProxy) Public(modulePath string) (bool, error) {
++	client := p.Client
++	if client == nil {
++		client = http.DefaultClient
++	}
++	esc, err := module.EscapePath(modulePath)
++	if err != nil {
++		return false, err
++	}
++	resp, err := client.Get("https://proxy.golang.org/" + esc + "/@v/list")
++	if err != nil {
++		return false, err
++	}
++	defer resp.Body.Close()
++	switch resp.StatusCode {
++	case http.StatusOK:
++		return true, nil
++	case http.StatusNotFound, http.StatusGone:
++		return false, nil
++	}
++	return false, fmt.Errorf("proxy %s: unexpected status %d", modulePath, resp.StatusCode)
++}
++
++// SetModuleProxy enables the private-requirement guard: a public module
++// whose graph holds a GOPRIVATE module the proxy cannot fetch is not
++// published. nil (never called) leaves the guard off.
++func (g *Go) SetModuleProxy(p ModuleProxy) { g.proxy = p }
++
++// checkPrivateRequirements fails with ErrPrivateRequirement, naming every
++// private module, when the module at g.rootDir is public and its graph
++// requires a module the public proxy cannot fetch. Only GOPRIVATE modules are
++// asked: any other one already comes from the proxy. A module that is not
++// public itself (or not yet published) is not checked. A proxy that does not
++// answer is reported and skipped.
++func (g *Go) checkPrivateRequirements() error {
++	if g.proxy == nil {
++		return nil
++	}
++	patterns, err := goEnv(g.rootDir, "GOPRIVATE")
++	if err != nil || patterns == "" {
++		return err
++	}
++	cmd := command.Exec("go", "list", "-m", "-f", "{{.Path}}|{{.Main}}", "all")
++	cmd.Dir = g.rootDir
++	var stderr strings.Builder
++	cmd.Stderr = &stderr
++	raw, err := cmd.Output()
++	out := string(raw)
++	if err != nil {
++		return fmt.Errorf("go list -m all: %w: %s", err, strings.TrimSpace(stderr.String()))
++	}
++	var self string
++	var candidates []string
++	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
++		path, main, _ := strings.Cut(line, "|")
++		switch {
++		case main == "true":
++			self = path
++		case module.MatchPrefixPatterns(patterns, path):
++			candidates = append(candidates, path)
++		}
++	}
++	if self == "" || len(candidates) == 0 {
++		return nil
++	}
++	if public, err := g.proxy.Public(self); err != nil || !public {
++		g.warnProxy(err)
++		return nil
++	}
++	var (
++		mu      sync.Mutex
++		wg      sync.WaitGroup
++		private []string
++		errs    []error
++		slots   = make(chan struct{}, 8)
++	)
++	for _, path := range candidates {
++		wg.Add(1)
++		go func(path string) {
++			defer wg.Done()
++			slots <- struct{}{}
++			defer func() { <-slots }()
++			public, err := g.proxy.Public(path)
++			mu.Lock()
++			defer mu.Unlock()
++			switch {
++			case err != nil:
++				errs = append(errs, err)
++			case !public:
++				private = append(private, path)
++			}
++		}(path)
++	}
++	wg.Wait()
++	if len(private) > 0 {
++		sort.Strings(private)
++		return fmt.Errorf("%w: %s requires %s — make it public or drop the requirement", ErrPrivateRequirement, self, strings.Join(private, ", "))
++	}
++	g.warnProxy(errors.Join(errs...))
++	return nil
++}
++
++// warnProxy says the guard could not ask the proxy: like the checksum guard
++// it fails open (a proxy outage must not block every publish), but never
++// silently.
++func (g *Go) warnProxy(err error) {
++	if err != nil && g.log != nil {
++		g.log("Warning: private-requirement check skipped:", err)
++	}
++}
++
++// goEnv returns one go env value as seen from dir.
++func goEnv(dir, name string) (string, error) {
++	cmd := command.Exec("go", "env", name)
++	cmd.Dir = dir
++	out, err := cmd.Output()
++	return strings.TrimSpace(string(out)), err
++}
+diff --git a/tests/private_requirement_test.go b/tests/private_requirement_test.go
+new file mode 100644
+index 0000000..3add5b3
+--- /dev/null
++++ b/tests/private_requirement_test.go
+@@ -0,0 +1,78 @@
++package devflow_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++
++	"webtyp.com/devflow"
++)
++
++// fakeProxy answers which module paths anyone can download, without network.
++type fakeProxy struct {
++	mu     sync.Mutex
++	public map[string]bool
++}
++
++func (f *fakeProxy) Public(path string) (bool, error) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	return f.public[path], nil
++}
++
++// A public module (example.com/pub) that requires a GOPRIVATE one
++// (private.example/gamepad), resolved through a local replace so go list
++// needs no network.
++func publicRequiresPrivate(t *testing.T) string {
++	t.Helper()
++	root := t.TempDir()
++	lib := filepath.Join(root, "gamepad")
++	os.MkdirAll(lib, 0o755)
++	os.WriteFile(filepath.Join(lib, "go.mod"), []byte("module private.example/gamepad\n\ngo 1.20\n"), 0o644)
++	os.WriteFile(filepath.Join(lib, "gamepad.go"), []byte("package gamepad\n"), 0o644)
++	pub := filepath.Join(root, "pub")
++	os.MkdirAll(pub, 0o755)
++	os.WriteFile(filepath.Join(pub, "go.mod"), []byte("module example.com/pub\n\ngo 1.20\n\nrequire private.example/gamepad v0.0.6\n\nreplace private.example/gamepad => ../gamepad\n"), 0o644)
++	os.WriteFile(filepath.Join(pub, "main.go"), []byte("package main\n\nimport _ \"private.example/gamepad\"\n\nfunc main() {}\n"), 0o644)
++	t.Setenv("GOPRIVATE", "private.example")
++	t.Setenv("GOFLAGS", "-mod=mod")
++	return pub
++}
++
++// TestPush_PublicModuleRequiringAPrivateOneIsRefused is C25: webtyp.com/layout
++// (public) required webtyp.com/gamepad (private); it built only on the
++// owner's machine and every GitHub Actions release that reached it failed
++// with "could not read Username".
++func TestPush_PublicModuleRequiringAPrivateOneIsRefused(t *testing.T) {
++	pub := publicRequiresPrivate(t)
++	defer testChdir(t, pub)()
++	mockGit := &MockGitClient{}
++	g := newGoHandlerWithMockBackup(t, mockGit)
++	g.SetModuleProxy(&fakeProxy{public: map[string]bool{"example.com/pub": true}})
++
++	_, err := g.Push("feat: x", "v0.0.2", true, true, true, true, false, true, "")
++	if !errors.Is(err, devflow.ErrPrivateRequirement) {
++		t.Fatalf("want ErrPrivateRequirement, got %v", err)
++	}
++	if !strings.Contains(err.Error(), "private.example/gamepad") {
++		t.Errorf("the error must name the private module: %v", err)
++	}
++	if mockGit.LastPushTag != "" {
++		t.Errorf("nothing may be pushed, got tag %q", mockGit.LastPushTag)
++	}
++}
++
++// A private module may require another private one: only its owner builds it.
++func TestPush_PrivateModuleMayRequireAPrivateOne(t *testing.T) {
++	pub := publicRequiresPrivate(t)
++	defer testChdir(t, pub)()
++	g := newGoHandlerWithMockBackup(t, &MockGitClient{})
++	g.SetModuleProxy(&fakeProxy{public: map[string]bool{}})
++
++	if _, err := g.Push("feat: x", "v0.0.2", true, true, true, true, false, true, ""); errors.Is(err, devflow.ErrPrivateRequirement) {
++		t.Fatalf("a private module is not checked: %v", err)
++	}
++}

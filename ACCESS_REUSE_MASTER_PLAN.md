@@ -37,6 +37,6 @@ Ninguno.
 
 ## Relación con otras olas
 
-- `mjosefa-cms`: su consumidor A3; la invitación de passkey desde «Accesos» se prueba en vivo en `docs/DEMO_EN_LINEA_MASTER_PLAN.md` (F7).
+- `mjosefa-cms`: su consumidor A3; la invitación de passkey desde «Accesos» se prueba en vivo en `docs/PRUEBA_EN_CLINICA_MASTER_PLAN.md` (F7).
 - SECURITY_BY_DEFAULT (cerrada): su diseño archivado vive en `veltylabs/iam/docs/SECURITY_BY_DEFAULT_DESIGN.md` (copiado a `access/_temp/iam/docs/`); `access` hereda sus reglas (operaciones con permiso explícito, MFA configurable).
 - DEPLOY_WIZARD: `IAM_ADMIN_EMAILS` pasa a ser la lista que cada app le da a `access.EnsureRole`.

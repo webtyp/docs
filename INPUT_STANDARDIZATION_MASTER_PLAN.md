@@ -50,4 +50,4 @@ Ninguna.
 
 ## Relación con otras olas
 - UI_CONSISTENCY (cerrada; reglas en la skill **ui-consistency**): roles de color y layout; esta ola estandariza el comportamiento e interacción de los controles de entrada.
-- [mjosefa-cms RECEPCION_VISITAS_MASTER_PLAN](../../cerover/mjosefa-cms/docs/RECEPCION_VISITAS_MASTER_PLAN.md): primer consumidor directo de `selectsearch` y `calendarslider` estandarizados.
+- mjosefa-cms RECEPCION_VISITAS (cerrada 2026-12-29): primer consumidor directo de `selectsearch` y `calendarslider` estandarizados.
