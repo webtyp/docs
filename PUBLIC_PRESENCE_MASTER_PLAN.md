@@ -1,5 +1,5 @@
 # Presencia pública: sitio web, su editor, buscadores y redes — master plan
-> **Status:** IN PROGRESS · 2026-12-29 · El sitio se edita y se publica desde la app. **F15 (avisos que salen solos, p. ej. un cierre): librerías publicadas**; falta conectarla en la app consumidora y desplegar.
+> **Status:** IN PROGRESS · 2026-12-29 · El sitio se edita y se publica desde la app. **F15 (avisos que salen solos, p. ej. un cierre): publicada y conectada en `mjosefa-cms` v0.1.3**; falta desplegar.
 
 El framework arma el sitio desde los campos marcados públicos y lo publica como sitio estático, **sin que todos los sitios se vean iguales**.
 
@@ -26,16 +26,16 @@ Ninguna.
 ## Fases
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| F15 | `definitionc`, `model`, `crud`, `organization`, `business_calendar`, `view`, `layout`, `publicsite`, `mjosefa-cms` | Avisos que salen solos al sitio (D23–D26) | librerías publicadas; falta `mjosefa-cms` |
+| F15 | `definitionc`, `model`, `crud`, `organization`, `business_calendar`, `view`, `layout`, `publicsite`, `mjosefa-cms` | Avisos que salen solos al sitio (D23–D26) | publicada (`mjosefa-cms` v0.1.3); falta desplegar |
 | F13 | `publicsite`, app consumidora | Fuentes Roboto en el sitio estático (hoy sans-serif del sistema); `web/public` fijo en la app; URL con hash de `/style.css`; la vista previa no se redibuja al guardar una especialidad | ⬜ |
 | F14 | `input`, `router`, `html`, `app` | `input.Text` rechaza `¿ ? ¡ !` y `Textarea` rechaza `¡ ¿`; `frame-ancestors` repite `'self'`; `DocumentOptions.Head` escapa el marcado; en desarrollo `style.css` repite cada hoja; en la vista previa, un enlace del menú del sitio cambia la dirección de la app (`#team`) | ⬜ |
 | F8 | `veltylabs/misitio`, `site_manager`, retirar `site_content` y `sitetheme` | D1 | 🔵 espera tu aprobación |
 | F9 | dueño | Textos de 15 especialidades sin descripción; permiso para usar el logo de la institución | 🔴 dueño |
 
 ### F15 — lo que falta
-Cómo funciona: [ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Versiones: `definitionc` v0.1.67, `model` v0.3.2, `crud` v0.1.2, `organization` v0.0.14, `business_calendar` v0.6.7, `view` v0.7.3, `layout` v0.4.3, `publicsite` v0.1.3.
-- **Cascada sin correr** (se publicó con `--no-cascade` para no cambiar la app antes de tiempo): `gopush --cascade-only` en esos repos.
-- **App consumidora:** subir a esas versiones y, en `config/backend/backend.go`, `buildPublicSite`, agregar `.WithNotices(d.Events, d.Notices)`. Probado en una copia aparte: compila y sus pruebas pasan. Desde ahí, un cierre guardado en la copia que publica sale al público.
+Cómo funciona: [ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Versiones: `definitionc` v0.1.67, `model` v0.3.2, `crud` v0.1.2, `organization` v0.0.14, `business_calendar` v0.6.7, `view` v0.7.3, `layout` v0.4.4, `publicsite` v0.1.3, `mjosefa-cms` v0.1.3.
+- **Cascada sin correr** (se publicó con `--no-cascade` para no cambiar la app antes de tiempo): `gopush --cascade-only` en esos repos, y en `form` v0.4.110 y `media` v0.0.64.
+- **Ojo:** desde v0.1.3, un cierre guardado en la copia que publica (`PUBLIC_SITE_COPY`) sale al público.
 - **Al desplegar:** alguien pulsa «Publicar» una vez con la versión nueva (hasta entonces no hay «último publicado», y un cierre con otros cambios pendientes espera). Un rol que solo lee «Sitio web» no publica: sus cierres **esperan aprobación**.
 
 ### Pendiente de F12, al desplegar
