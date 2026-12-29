@@ -1,5 +1,5 @@
 # Despliegue continuo en servidor propio — master plan
-> **Status:** IN PROGRESS · 2026-12-29 · C29, C30, C34, C35 y C36 **publicados**. GitHub ya compila la app, pero no puede guardar la imagen: 403 (C32). **Espera al dueño:** dar al repo de la app permiso *Write* en su paquete. Después: relanzar el Release (C21)
+> **Status:** IN PROGRESS · 2026-12-29 · C29, C30, C34, C35 y C36 **publicados**. **Primer Release firmado por GitHub: listo** (`v0.1.0` de la app; C32 resuelto por el dueño). **DEPLOY prepara el servidor y guía paso a paso (C37), publicado.** Falta verlo instalado en un servidor (C21): espera que el dueño siga DEPLOY
 
 **Aceptación (dueño, 2026-12-23): en la app privada hago un cambio, corro `gopush`, y el cambio se ve en producción. Nada más.**
 Ampliada el 2026-12-29: a quien tiene la app abierta le aparece el aviso de versión nueva, y al recargar ve el cambio.
@@ -30,14 +30,15 @@ Ninguna.
 
 | # | Decisión | Dónde se implementa |
 |---|---|---|
-| D41 | Los Release de la app se firman en GitHub Actions, no en la laptop. Código publicado; falta el primer Release real | C21 |
+| D47 | Un servidor se prepara desde DEPLOY, sin scripts: la clave del administrador se escribe una vez, viaja por SSH hasta `sudo` y no se guarda (como [`--ask-become-pass` de Ansible](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_privilege_escalation.html); [Kamal](https://kamal-deploy.org/docs/commands/server/) pide entrar como `root`, que aquí no se quiere) | C37, C21 |
+| D41 | Los Release de la app se firman en GitHub Actions, no en la laptop. Primer Release hecho; falta instalarlo | C21 |
 
 ## Fases
 
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| C32 | GitHub (dueño) | **El paquete de la imagen se creó desde una laptop, y el repo de la app no puede escribir en él** (403 confirmado con `v0.1.0`; GitHub lo documenta así y no hay API). El dueño entra una sola vez en `https://github.com/orgs/<org>/packages/container/<app>/settings` → *Manage Actions access* → *Add Repository* → el repo de la app → *Write* | 🔴 dueño |
-| C21 | app privada | D41: primer Release firmado por GitHub e instalado en un servidor | ⬜ tras C32: `gh run rerun <id> -R <org>/<app>` del Release de `v0.1.0`, sin publicar otra versión |
+| C37 | `selfupdate`, `app`, `deploy`, `devflow` | D47: DEPLOY prepara el servidor con la clave del administrador, escrita una vez, y muestra una sola guía con el paso actual. Probado en una VM real; falta usarlo en el servidor | 🟢 `selfupdate v0.2.1`, `app v0.11.1`, `deploy v0.3.1`, `devflow v0.5.3` |
+| C21 | app privada | D41: el Release firmado por GitHub ya existe (compilación, imagen, firma y sumas comprobadas); falta instalarlo en un servidor | 🔴 dueño: seguir DEPLOY |
 | C31 | `selfupdate` (`host.go`) | `selfupdate host` supone una máquina vacía. En una que ya presta otros servicios los corta: escribe un firewall que solo acepta Tailscale (y 443 si se pide), descarta el paso entre redes y apaga la entrada por clave. Cerrar: si encuentra otras reglas de entrada o un puente de red con máquinas virtuales, se detiene y dice qué encontró. Mientras tanto no se corre ahí | ⬜ |
 | C33 | `selfupdate`, `deploy` | El `compose.yaml` generado no le entrega a la app su propia configuración ni sus secretos declarados (`Deploy().Secrets`, `deploy.ToRuntime`): solo los del instalador. Una app que publica su sitio web desde el servidor no puede hacerlo. Pasa por **api-design** antes de escribir código | ⬜ después de la salida |
 | C25 | `devflow` | `gopush` de un repo público rechaza depender de uno privado. Escrita y probada: `docs/C25_PRIVATE_REQUIREMENT.patch` (`git apply` en `devflow`, publicar, borrar el parche) | ⬜ sin bloqueo |
@@ -46,14 +47,14 @@ Ninguna.
 | C28 | `devflow` (`gate_failure_cache.go`) | Un corte de red al subir queda guardado como prueba fallida, y el reintento responde «cached». Solo debe guardarse un fallo de `gotest` | ⬜ |
 | C18 | `clinical_encounter`, `dbsync` | Con todas las historias en paralelo, a veces guardar una ficha da «404 record not found»; sola pasa. El error que se tragaba la agenda ya se muestra. Falta un test que lo reproduzca bajo carga y la causa | ⬜ |
 | S8 | `selfupdate`, app | Lo que ve una persona que está escribiendo cuando el servidor se reinicia: nada escrito se pierde. Hoy lo cubre un módulo con `LocalScreens`; los demás muestran un error y conservan el formulario. Se comprueba con C30 en la prueba en vivo | ⬜ |
-| S5, S7 | servidor, Tailscale | Usuario `deploy` sin administrador y sin la confirmación por navegador cada ~12 h, que corta `gopush` | ⬜ decidido (D24 del plan de la app); se hace en sus F1 y F2 |
+| S5, S7 | servidor, Tailscale | Usuario `deploy` sin administrador (lo crea DEPLOY, C37) y sin la confirmación por navegador cada ~12 h, que corta `gopush` (DEPLOY muestra la regla de Tailscale) | 🔴 dueño: seguir DEPLOY |
 | S6 | GitHub | Revisar que los otros 3 miembros de `veltylabs` no puedan escribir en repos que publican binarios. Los 46 repos privados no admiten la regla de tags en el plan gratuito | ⬜ dueño |
 
 ## Bloqueos
-- 2026-12-29 · C21 espera el permiso del paquete (C32), que solo puede dar el dueño.
+- 2026-12-29 · C21 espera que el dueño siga los pasos de DEPLOY.
 
 ## Relación con otras olas
-- **Instalación y prueba en vivo:** `cerover/mjosefa-cms/docs/PRUEBA_EN_CLINICA_MASTER_PLAN.md`. Su F0 espera el primer Release (C21).
+- **Instalación y prueba en vivo:** `cerover/mjosefa-cms/docs/PRUEBA_EN_CLINICA_MASTER_PLAN.md`. Su F0 está hecha; F3 es la instalación (C21).
 - **CLAVES_Y_RESPALDOS** (mismo repo privado): agregará a `selfupdate` la subida cifrada de copias.
 - **OFFLINE_FIRST:** S8 usa su cola de cambios sin enviar.
 - **EXECUTION_ORDER:** no incluye nada de aquí; este plan va antes.
