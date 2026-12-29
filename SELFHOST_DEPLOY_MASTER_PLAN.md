@@ -37,7 +37,7 @@ Ninguna.
 
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| C37 | `selfupdate`, `app`, `deploy`, `devflow` | D47: DEPLOY prepara el servidor con la clave del administrador, escrita una vez, y muestra una sola guía con el paso actual. Probado en una VM real; falta usarlo en el servidor | 🟢 `selfupdate v0.2.1`, `app v0.11.1`, `deploy v0.3.1`, `devflow v0.5.3` |
+| C37 | `selfupdate`, `app`, `deploy`, `devflow` | D47: DEPLOY prepara el servidor con la clave del administrador, escrita una vez, y muestra una sola guía con el paso actual. Probado en una VM real; falta usarlo en el servidor | 🟢 `selfupdate v0.2.2`, `app v0.11.2`, `deploy v0.3.2`, `devtui v0.4.116`, `devflow v0.5.3` |
 | C21 | app privada | D41: el Release firmado por GitHub ya existe (compilación, imagen, firma y sumas comprobadas); falta instalarlo en un servidor | 🔴 dueño: seguir DEPLOY |
 | C31 | `selfupdate` (`host.go`) | `selfupdate host` supone una máquina vacía. En una que ya presta otros servicios los corta: escribe un firewall que solo acepta Tailscale (y 443 si se pide), descarta el paso entre redes y apaga la entrada por clave. Cerrar: si encuentra otras reglas de entrada o un puente de red con máquinas virtuales, se detiene y dice qué encontró. Mientras tanto no se corre ahí | ⬜ |
 | C33 | `selfupdate`, `deploy` | El `compose.yaml` generado no le entrega a la app su propia configuración ni sus secretos declarados (`Deploy().Secrets`, `deploy.ToRuntime`): solo los del instalador. Una app que publica su sitio web desde el servidor no puede hacerlo. Pasa por **api-design** antes de escribir código | ⬜ después de la salida |
