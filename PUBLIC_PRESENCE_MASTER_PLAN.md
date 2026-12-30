@@ -1,5 +1,5 @@
 # Presencia pública: sitio web, su editor, buscadores y redes — master plan
-> **Status:** IN PROGRESS · 2026-12-29 · El sitio se edita y se publica desde la app. **F15 (avisos que salen solos, p. ej. un cierre): publicada y conectada en `mjosefa-cms` v0.1.3**; falta desplegar.
+> **Status:** IN PROGRESS · 2026-12-29 · El sitio se edita y se publica desde la app. **F15 (avisos que salen solos, p. ej. un cierre): publicada, conectada en `mjosefa-cms` v0.1.3 y en uso en el sitio real desde el 29-12**.
 
 El framework arma el sitio desde los campos marcados públicos y lo publica como sitio estático, **sin que todos los sitios se vean iguales**.
 
@@ -26,7 +26,7 @@ Ninguna.
 ## Fases
 | Fase | Repo | Qué | Estado |
 |---|---|---|---|
-| F15 | `definitionc`, `model`, `crud`, `organization`, `business_calendar`, `view`, `layout`, `publicsite`, `mjosefa-cms` | Avisos que salen solos al sitio (D23–D26) | publicada (`mjosefa-cms` v0.1.3); falta desplegar |
+| F15 | `definitionc`, `model`, `crud`, `organization`, `business_calendar`, `view`, `layout`, `publicsite`, `mjosefa-cms` | Avisos que salen solos al sitio (D23–D26) | 🟢 en uso en el sitio real (29-12) |
 | F13 | `publicsite`, app consumidora | Fuentes Roboto en el sitio estático (hoy sans-serif del sistema); `web/public` fijo en la app; URL con hash de `/style.css`; la vista previa no se redibuja al guardar una especialidad | ⬜ |
 | F14 | `input`, `router`, `html`, `app` | `input.Text` rechaza `¿ ? ¡ !` y `Textarea` rechaza `¡ ¿`; `frame-ancestors` repite `'self'`; `DocumentOptions.Head` escapa el marcado; en desarrollo `style.css` repite cada hoja; en la vista previa, un enlace del menú del sitio cambia la dirección de la app (`#team`) | ⬜ |
 | F8 | `veltylabs/misitio`, `site_manager`, retirar `site_content` y `sitetheme` | D1 | 🔵 espera tu aprobación |
@@ -34,9 +34,10 @@ Ninguna.
 
 ### F15 — lo que falta
 Cómo funciona: [ARCHITECTURE.md](../publicsite/docs/ARCHITECTURE.md). Versiones: `definitionc` v0.1.67, `model` v0.3.2, `crud` v0.1.2, `organization` v0.0.14, `business_calendar` v0.6.7, `view` v0.7.3, `layout` v0.4.4, `publicsite` v0.1.3, `mjosefa-cms` v0.1.3.
-- **Cascada sin correr** (se publicó con `--no-cascade` para no cambiar la app antes de tiempo): `gopush --cascade-only` en esos repos, y en `form` v0.4.110 y `media` v0.0.64.
+- **Cascada sin correr** (se publicó con `--no-cascade` para no cambiar la app antes de tiempo): `gopush --cascade-only` en esos repos, y en `form` v0.4.110, `media` v0.0.64 y `css` v0.4.55 (lo `hidden` no se muestra nunca: el sitio mostraba los avisos de todo el año). `mjosefa-cms` ya usa ese `css` en local, sin publicar.
 - **Ojo:** desde v0.1.3, un cierre guardado en la copia que publica (`PUBLIC_SITE_COPY`) sale al público.
-- **Al desplegar:** alguien pulsa «Publicar» una vez con la versión nueva (hasta entonces no hay «último publicado», y un cierre con otros cambios pendientes espera). Un rol que solo lee «Sitio web» no publica: sus cierres **esperan aprobación**.
+- **Quién publica:** un rol que solo lee «Sitio web» no publica: sus cierres **esperan aprobación**.
+- **Feriados repetidos:** el año siguiente trae fechas copiadas del anterior junto a las oficiales (Viernes Santo dos veces): el sitio avisaría cierres que no son. Revisar la importación de `business_calendar`.
 
 ### Pendiente de F12, al desplegar
 - Escribir «Ciudad» en Institución; comprobar que `www` responde 301 (el primer publicado crea el Worker `<sitio>-redirect`; solo probado contra un Cloudflare simulado) y que `robots.txt` lleva la línea `Sitemap`.
